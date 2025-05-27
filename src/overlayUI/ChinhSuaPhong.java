@@ -1,205 +1,219 @@
 package overlayUI;
 
+import dao.DAO_LoaiPhong;
+import dao.DAO_Phong;
+import entity.LoaiPhong;
+import entity.Phong;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Image;
+import java.sql.SQLException;
+import java.util.List;
 import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ChinhSuaPhong extends JFrame {
 
     private JTextField maPhongField, tenPhongField;
-    private JComboBox<String> floorBox, typeBox;
+    private JComboBox<String> floorBox, typeBox, statusBox;
     private JButton saveButton, cancelButton;
-    
-    private static final Map<String, String> TYPE_PREFIX = Map.of(
-        "Phòng Tiêu Chuẩn", "SP",
-        "Phòng Cao Cấp", "SR",
-        "VIP", "DR",
-        "Phòng Suite", "PS"
-    );
 
-    public ChinhSuaPhong() {
-        setTitle("CHỈNH SỬA THÔNG TIN PHÒNG");
-        setSize(600, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    private DAO_Phong phongDAO;
+    private DAO_LoaiPhong loaiPhongDAO;
+    private List<LoaiPhong> dsLoaiPhong;
+    private Phong phong;
+
+    public ChinhSuaPhong(Phong phong) {
+        this.phong = phong;
+
+        try {
+            phongDAO = new DAO_Phong();
+            loaiPhongDAO = new DAO_LoaiPhong();
+            dsLoaiPhong = loaiPhongDAO.getTatCaLoaiPhong();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Lỗi kết nối CSDL: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
+
+        setTitle("");
+        setSize(400, 550);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(null);
         setResizable(false);
-        setVisible(true);
+        try {
+    	    ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+    	    setIconImage(icon.getImage());
+    	} catch (Exception e) {
+    	    e.printStackTrace();
+    	}
 
-        // Panel chính
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(null);
         mainPanel.setBackground(Color.WHITE);
-        mainPanel.setBounds(0, 0, 600, 600);
+        mainPanel.setBounds(0, 0, 400, 550);
         add(mainPanel);
 
         // Logo
         try {
             ImageIcon originalIcon = new ImageIcon("img\\nenMLN.png");
-            Image scaledImage = originalIcon.getImage().getScaledInstance(600, 150, Image.SCALE_SMOOTH);
+            Image scaledImage = originalIcon.getImage().getScaledInstance(400, 120, Image.SCALE_SMOOTH);
             ImageIcon scaledIcon = new ImageIcon(scaledImage);
             JLabel logoLabel = new JLabel(scaledIcon);
-            logoLabel.setBounds(0, 0, 600, 150);
+            logoLabel.setBounds(0, 0, 400, 120);
             mainPanel.add(logoLabel);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Không tìm thấy file ảnh logo", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JLabel logoLabel = new JLabel("Khách sạn MiLôNg");
+            logoLabel.setFont(new Font("Arial", Font.BOLD, 20));
+            logoLabel.setBounds(0, 0, 400, 120);
+            logoLabel.setHorizontalAlignment(SwingConstants.CENTER);
+            mainPanel.add(logoLabel);
         }
 
-        // Tiêu đề
         JLabel titleLabel = new JLabel("CHỈNH SỬA THÔNG TIN PHÒNG");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
-        titleLabel.setBounds(0, 160, 600, 30);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        titleLabel.setBounds(0, 130, 400, 25);
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         mainPanel.add(titleLabel);
 
-        // Trường "Mã phòng"
         JLabel maPhongLabel = new JLabel("Mã phòng");
-        maPhongLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        maPhongLabel.setBounds(60, 200, 480, 20);
+        maPhongLabel.setFont(new Font("Times New Roman", Font.BOLD, 12));
+        maPhongLabel.setBounds(40, 160, 320, 20);
         mainPanel.add(maPhongLabel);
 
         maPhongField = new JTextField();
-        maPhongField.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        maPhongField.setBounds(60, 225, 480, 25);
-        maPhongField.setEditable(false); // Không cho chỉnh sửa mã phòng
+        maPhongField.setFont(new Font("Times New Roman", Font.PLAIN, 12));
+        maPhongField.setBounds(40, 180, 320, 25);
+        maPhongField.setEditable(false);
         mainPanel.add(maPhongField);
 
-        // Trường "Tên phòng"
         JLabel tenPhongLabel = new JLabel("Tên phòng");
-        tenPhongLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        tenPhongLabel.setBounds(60, 260, 480, 20);
+        tenPhongLabel.setFont(new Font("Times New Roman", Font.BOLD, 12));
+        tenPhongLabel.setBounds(40, 210, 320, 20);
         mainPanel.add(tenPhongLabel);
 
         tenPhongField = new JTextField();
-        tenPhongField.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        tenPhongField.setBounds(60, 285, 480, 25);
+        tenPhongField.setFont(new Font("Times New Roman", Font.PLAIN, 12));
+        tenPhongField.setBounds(40, 230, 320, 25);
         mainPanel.add(tenPhongField);
 
-        // Trường "Số tầng"
         JLabel floorLabel = new JLabel("Số tầng");
-        floorLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        floorLabel.setBounds(60, 320, 480, 20);
+        floorLabel.setFont(new Font("Times New Roman", Font.BOLD, 12));
+        floorLabel.setBounds(40, 260, 320, 20);
         mainPanel.add(floorLabel);
 
-        floorBox = new JComboBox<>(new String[]{"01", "02", "03", "04", "05", "06", "07", "08", "09", "10"});
-        floorBox.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        floorBox.setBounds(60, 345, 480, 25);
+        floorBox = new JComboBox<>(new String[]{"1", "2", "3", "4"});
+        floorBox.setFont(new Font("Times New Roman", Font.PLAIN, 12));
+        floorBox.setBounds(40, 280, 320, 25);
         mainPanel.add(floorBox);
 
-        // Trường "Loại phòng"
         JLabel typeLabel = new JLabel("Loại phòng");
-        typeLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        typeLabel.setBounds(60, 380, 480, 20);
+        typeLabel.setFont(new Font("Times New Roman", Font.BOLD, 12));
+        typeLabel.setBounds(40, 310, 320, 20);
         mainPanel.add(typeLabel);
 
-        typeBox = new JComboBox<>(new String[]{"Phòng Tiêu Chuẩn", "Phòng Cao Cấp", "Phòng Hạng Sang", "Phòng Thượng Hạng"});
+        typeBox = new JComboBox<>();
+        for (LoaiPhong lp : dsLoaiPhong) {
+            typeBox.addItem(lp.getTenLoaiPhong());
+        }
         typeBox.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        typeBox.setBounds(60, 405, 480, 25);
+        typeBox.setBounds(40, 330, 320, 25);
         mainPanel.add(typeBox);
 
-        // Nút "Lưu"
+        JLabel statusLabel = new JLabel("Trạng thái");
+        statusLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
+        statusLabel.setBounds(40, 360, 320, 20);
+        mainPanel.add(statusLabel);
+
+        statusBox = new JComboBox<>(new String[]{"Đang hoạt động", "Đang Bao trì"});
+        statusBox.setFont(new Font("Times New Roman", Font.PLAIN, 16));
+        statusBox.setBounds(40, 380, 320, 25);
+        mainPanel.add(statusBox);
+
         saveButton = new JButton("Cập nhật");
-        saveButton.setBounds(170, 450, 150, 35);
+        saveButton.setBounds(90, 430, 100, 30);
         saveButton.setFont(new Font("Arial", Font.BOLD, 13));
         saveButton.setForeground(Color.WHITE);
-        saveButton.setBackground(new Color(70, 130, 180)); // Màu xanh dương
+        saveButton.setBackground(new Color(100, 200, 150));
         saveButton.setFocusPainted(false);
         saveButton.setBorder(BorderFactory.createLineBorder(new Color(70, 130, 180), 1, true));
         mainPanel.add(saveButton);
 
-        // Nút "Hủy"
         cancelButton = new JButton("Đóng");
-        cancelButton.setBounds(330, 450, 100, 35);
+        cancelButton.setBounds(210, 430, 100, 30);
         cancelButton.setFont(new Font("Arial", Font.BOLD, 13));
         cancelButton.setForeground(Color.WHITE);
-        cancelButton.setBackground(new Color(255, 0, 0)); // Màu đỏ
+        cancelButton.setBackground(new Color(255, 0, 0));
         cancelButton.setFocusPainted(false);
         cancelButton.setBorder(BorderFactory.createLineBorder(new Color(255, 0, 0), 1, true));
         mainPanel.add(cancelButton);
 
-        // Xử lý sự kiện
-        setupEventHandlers();
-        
-        // Load dữ liệu phòng cần chỉnh sửa (giả lập)
         loadRoomData();
+        setupEventHandlers();
+    }
+
+    private void loadRoomData() {
+        maPhongField.setText(phong.getMaPhong());
+        tenPhongField.setText(phong.getTenPhong());
+        floorBox.setSelectedItem(String.valueOf(phong.getSoTang()));
+
+        for (int i = 0; i < typeBox.getItemCount(); i++) {
+            if (typeBox.getItemAt(i).equals(phong.getLoaiPhong().getTenLoaiPhong())) {
+                typeBox.setSelectedIndex(i);
+                break;
+            }
+        }
+
+        statusBox.setSelectedItem(phong.getTrangThai());
     }
 
     private void setupEventHandlers() {
-        // Sự kiện nút Lưu
         saveButton.addActionListener(e -> {
             try {
                 String maPhong = maPhongField.getText().trim();
                 String tenPhong = tenPhongField.getText().trim();
                 String soTang = floorBox.getSelectedItem().toString();
-                String loaiPhong = typeBox.getSelectedItem().toString();
+                String tenLoaiPhong = typeBox.getSelectedItem().toString();
+                String trangThai = statusBox.getSelectedItem().toString();
 
-                // Validate dữ liệu
-                if (maPhong.isEmpty()) {
-                    throw new Exception("Mã phòng không được rỗng");
-                }
                 if (tenPhong.isEmpty()) {
-                    throw new Exception("Tên phòng không được rỗng");
+                    JOptionPane.showMessageDialog(this, "Tên phòng không được để trống", "", JOptionPane.ERROR_MESSAGE);
+                    return;
                 }
 
-                // Cập nhật vào CSDL (giả lập)
-                boolean result = updateRoomInDatabase(maPhong, tenPhong, soTang, loaiPhong);
-                
+                LoaiPhong loaiPhong = null;
+                for (LoaiPhong lp : dsLoaiPhong) {
+                    if (lp.getTenLoaiPhong().equals(tenLoaiPhong)) {
+                        loaiPhong = lp;
+                        break;
+                    }
+                }
+
+                if (loaiPhong == null) {
+                    JOptionPane.showMessageDialog(this, "Loại phòng không hợp lệ", "", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                Phong updatedPhong = new Phong(
+                        maPhong,
+                        tenPhong,
+                        loaiPhong,
+                        Integer.parseInt(soTang),
+                        trangThai
+                );
+
+                boolean result = phongDAO.capNhatPhong(updatedPhong);
                 if (result) {
-                    JOptionPane.showMessageDialog(this,
-                        "Cập nhật thông tin phòng thành công!",
-                        "Thành công",
-                        JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Cập nhật thông tin phòng thành công!", "", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 } else {
-                    JOptionPane.showMessageDialog(this,
-                        "Lỗi khi cập nhật thông tin phòng",
-                        "Lỗi",
-                        JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Cập nhật thông tin phòng thất bại", "", JOptionPane.ERROR_MESSAGE);
                 }
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this,
-                    ex.getMessage(),
-                    "Lỗi nhập liệu",
-                    JOptionPane.ERROR_MESSAGE);
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Lỗi CSDL: " + ex.getMessage(), "", JOptionPane.ERROR_MESSAGE);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Số tầng không hợp lệ", "", JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        // Sự kiện nút Hủy
-        cancelButton.addActionListener(e -> {
-            if (JOptionPane.showConfirmDialog(this, 
-                "Bạn có chắc muốn hủy thao tác?", 
-                "Xác nhận", 
-                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-                dispose();
-            }
-        });
-    }
-
-    // Giả lập load dữ liệu phòng từ CSDL
-    private void loadRoomData() {
-        // Giả lập dữ liệu phòng cần chỉnh sửa
-        maPhongField.setText("SP0101");
-        tenPhongField.setText("T0101");
-        floorBox.setSelectedItem("01");
-        typeBox.setSelectedItem("Phòng Tiêu Chuẩn");
-    }
-
-    // Giả lập cập nhật vào CSDL
-    private boolean updateRoomInDatabase(String maPhong, String tenPhong, String soTang, String loaiPhong) {
-        try {
-            // Giả lập kết nối CSDL
-            Thread.sleep(500);
-            System.out.println("Đã cập nhật: " + maPhong + " - " + tenPhong);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new ChinhSuaPhong());
+        cancelButton.addActionListener(e -> dispose());
     }
 }

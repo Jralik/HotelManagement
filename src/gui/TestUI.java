@@ -2,18 +2,21 @@ package gui;
 
 import javax.swing.*;
 
+import overlayUI.DangKyDichVu;
+
 public class TestUI {
     public static void main(String[] args) {
-        // Create a JFrame to display the BookingApp
-        JFrame frame = new JFrame("Test Booking App");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1000, 600);  // Set a suitable window size for the test
+        // Đảm bảo giao diện chạy trên luồng Event Dispatch Thread
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Đăng Ký Dịch Vụ");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(960, 600); // Kích thước phù hợp với setBounds bạn đã dùng
+            frame.setLocationRelativeTo(null); // Hiển thị ở giữa màn hình
 
-        // Add the BookingApp panel to the frame
-        QuanLyDatPhong bookingApp = new QuanLyDatPhong();
-        frame.add(bookingApp);
+            TimKiem dangKyDichVu = new TimKiem(); // Khởi tạo giao diện của bạn
+            frame.setContentPane(dangKyDichVu); // Gán vào frame
 
-        // Set the frame to be visible
-        frame.setVisible(true);
+            frame.setVisible(true); // Hiển thị cửa sổ
+        });
     }
 }

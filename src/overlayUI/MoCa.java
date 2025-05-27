@@ -1,156 +1,236 @@
 package overlayUI;
 
+import entity.CaLam;
+import entity.NhanVien;
+import dao.DAO_CaLam;
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.geom.Ellipse2D;
+import java.awt.event.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
-public class MoCa {
-    public static void main(String[] args) {
-        // Tạo JFrame chính
-        JFrame frame = new JFrame("Mở Ca");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(500, 600);
-        frame.setResizable(false); // Không cho phép mở rộng màn hình
-        frame.setLocationRelativeTo(null);
-        frame.setLayout(new BorderLayout());
+public class MoCa extends JDialog {
+    private JTextField txtTienQuy;
+    private JButton btnXacNhan;
+    private JButton btnMoCa;
+    private JButton btnHuy;
+    private boolean success = false;
+    private NhanVien nhanVien;
 
-        // Panel phía trên chứa tiêu đề, hình đại diện và thông tin nhân viên
-        JPanel topPanel = new JPanel();
-        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
-        topPanel.setBackground(new Color(200, 200, 220)); // Màu nền giống hình
-        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    public MoCa(NhanVien nv) {
+        this.nhanVien = nv;
+        initGUI();
+    }
 
-        // Tiêu đề
-        JLabel titleLabel = new JLabel("Mở Ca", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setForeground(Color.WHITE); // Màu chữ trắng
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        topPanel.add(titleLabel);
+    private void initGUI() {
+    	try {
+    	    ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+    	    setIconImage(icon.getImage());
+    	} catch (Exception e) {
+    	    e.printStackTrace();
+    	}
 
-        // Hình đại diện (hình tròn)
-        try {
-            BufferedImage avatarImage = ImageIO.read(new File("img\\anhdaidien.jpg"));
-            int size = 80;
-            BufferedImage circularImage = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g2 = circularImage.createGraphics();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            Ellipse2D.Double shape = new Ellipse2D.Double(0, 0, size, size);
-            g2.setClip(shape);
-            g2.drawImage(avatarImage, 0, 0, size, size, null);
-            g2.dispose();
+        setSize(450, 350); // Tăng kích thước để thoáng hơn
+        setModal(true);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                xacNhanThoat();
+            }
+        });
 
-            JLabel avatarLabel = new JLabel(new ImageIcon(circularImage));
-            avatarLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-            topPanel.add(Box.createRigidArea(new Dimension(0, 10))); // Khoảng cách giữa tiêu đề và ảnh
-            topPanel.add(avatarLabel);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        // Panel chính với viền bo góc
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(100, 100, 100), 1, true), // Viền bo góc
+                new EmptyBorder(15, 15, 15, 15)));
+        mainPanel.setBackground(new Color(245, 245, 250)); // Nền xám nhạt
+
+        // Header với gradient
+        JPanel headerPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g;
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                GradientPaint gp = new GradientPaint(0, 0, new Color(70, 130, 180), 0, getHeight(), new Color(50, 100, 150));
+                g2d.setPaint(gp);
+                g2d.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
+        headerPanel.setPreferredSize(new Dimension(0, 60));
+        JLabel lblTitle = new JLabel("MỞ CA LÀM VIỆC", SwingConstants.CENTER);
+        lblTitle.setForeground(Color.WHITE);
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        headerPanel.setLayout(new BorderLayout());
+        headerPanel.add(lblTitle, BorderLayout.CENTER);
+        headerPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        // Body
+        JPanel bodyPanel = new JPanel(new GridLayout(3, 1, 10, 15));
+        bodyPanel.setBackground(new Color(245, 245, 250)); // Nền xám nhạt
+        bodyPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
 
         // Thông tin nhân viên
-        JLabel positionLabel = new JLabel("Chức vụ: Nhân Viên");
-        positionLabel.setForeground(Color.WHITE); // Màu chữ trắng
-        JLabel nameLabel = new JLabel("Tên Nhân Viên: Em D.xanh");
-        nameLabel.setForeground(Color.WHITE); // Màu chữ trắng
-        JLabel timeLabel = new JLabel("Thời Gian: 12h00 1/1/2025");
-        timeLabel.setForeground(Color.WHITE); // Màu chữ trắng
+        JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        infoPanel.setBackground(new Color(245, 245, 250));
+        JLabel lblNhanVien = new JLabel("Nhân viên: " + nhanVien.getTenNhanVien());
+        lblNhanVien.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblNhanVien.setForeground(new Color(50, 50, 50));
+        JLabel lblMaNV = new JLabel("Mã NV: " + nhanVien.getMaNhanVien());
+        lblMaNV.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblMaNV.setForeground(new Color(50, 50, 50));
+        infoPanel.add(lblNhanVien);
+        infoPanel.add(Box.createHorizontalStrut(20));
+        infoPanel.add(lblMaNV);
 
-        positionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        timeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Tiền quỹ
+        JPanel tienQuyPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        tienQuyPanel.setBackground(new Color(245, 245, 250));
+        JLabel lblTienQuy = new JLabel("Tiền quỹ ban đầu:");
+        lblTienQuy.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblTienQuy.setForeground(new Color(50, 50, 50));
+        txtTienQuy = new JTextField(15);
+        txtTienQuy.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        txtTienQuy.setToolTipText("Nhập số tiền (VND)");
+        txtTienQuy.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(150, 150, 150), 1, true),
+                new EmptyBorder(5, 5, 5, 5)));
+        tienQuyPanel.add(lblTienQuy);
+        tienQuyPanel.add(txtTienQuy);
 
-        topPanel.add(Box.createRigidArea(new Dimension(0, 10))); // Khoảng cách giữa ảnh và thông tin
-        topPanel.add(positionLabel);
-        topPanel.add(nameLabel);
-        topPanel.add(timeLabel);
+        // Thời gian mở
+        JPanel timePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        timePanel.setBackground(new Color(245, 245, 250));
+        JLabel lblTime = new JLabel("Thời gian mở: " + LocalDateTime.now().format(
+                DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy")));
+        lblTime.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblTime.setForeground(new Color(50, 50, 50));
+        timePanel.add(lblTime);
 
-        // Panel chứa ô nhập liệu và nút xác nhận
-        JPanel inputPanel = new JPanel(new GridBagLayout());
-        inputPanel.setBackground(new Color(200, 200, 220)); // Màu nền giống hình
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.anchor = GridBagConstraints.WEST;
+        bodyPanel.add(infoPanel);
+        bodyPanel.add(tienQuyPanel);
+        bodyPanel.add(timePanel);
 
-        JLabel valueLabel = new JLabel("Tiền Tại Quầy:");
-        valueLabel.setForeground(Color.BLACK); // Màu chữ trắng
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        inputPanel.add(valueLabel, gbc);
+        // Footer
+        JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        footerPanel.setBackground(new Color(245, 245, 250));
+        btnXacNhan = new JButton("Xác nhận");
+        btnMoCa = new JButton("Mở Ca");
+        btnHuy = new JButton("Hủy");
+        btnMoCa.setEnabled(false);
 
-        JTextField valueField = new JTextField(15);
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
-        inputPanel.add(valueField, gbc);
+        // Tùy chỉnh kiểu nút
+        styleButton(btnXacNhan, new Color(70, 130, 180)); // Xanh dương
+        styleButton(btnMoCa, new Color(100, 200, 150)); // Xanh lá
+        styleButton(btnHuy, new Color(255, 100, 100)); // Đỏ
 
-        JButton confirmButton = new JButton("Xác nhận");
-        confirmButton.setBackground(new Color(100, 50, 150)); // Màu tím của nút
-        confirmButton.setForeground(Color.WHITE); // Màu chữ trắng
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        gbc.weightx = 0.0;
-        gbc.fill = GridBagConstraints.NONE;
-        inputPanel.add(confirmButton, gbc);
+        btnXacNhan.addActionListener(this::xacNhanTienQuy);
+        btnMoCa.addActionListener(this::thucHienMoCa);
+        btnHuy.addActionListener(e -> xacNhanThoat());
 
-        topPanel.add(inputPanel);
+        footerPanel.add(btnXacNhan);
+        footerPanel.add(btnMoCa);
+        footerPanel.add(btnHuy);
 
-        // Bảng hiển thị thông tin phòng
-        String[] columnNames = {"Loại", "Số lượng"};
-        Object[][] data = {
-                {"Phòng Trống", "1"},
-                {"Phòng đang dùng", "1"},
-                {"Phòng đang đặt", "1"},
-                {"Phòng lỗi", "1"}
-        };
+        mainPanel.add(headerPanel, BorderLayout.NORTH);
+        mainPanel.add(bodyPanel, BorderLayout.CENTER);
+        mainPanel.add(footerPanel, BorderLayout.SOUTH);
 
-        DefaultTableModel tableModel = new DefaultTableModel(data, columnNames);
+        add(mainPanel);
+    }
 
-        JTable table = new JTable(tableModel);
+    private void styleButton(JButton button, Color bgColor) {
+        button.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        button.setBackground(bgColor);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                button.setBackground(bgColor.brighter());
+                button.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(50, 50, 50), 1, true),
+                        new EmptyBorder(7, 14, 7, 14)));
+            }
 
-        table.getTableHeader().setBackground(Color.DARK_GRAY); // Màu nền tiêu đề bảng
-        table.getTableHeader().setForeground(Color.WHITE);     // Màu chữ tiêu đề bảng
-        table.setBackground(Color.BLACK);                     // Màu nền bảng
-        table.setForeground(Color.WHITE);                     // Màu chữ bảng
+            @Override
+            public void mouseExited(MouseEvent e) {
+                button.setBackground(bgColor);
+                button.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
+            }
+        });
+    }
 
-        JScrollPane tableScrollPane = new JScrollPane(table);
+    private void xacNhanTienQuy(ActionEvent e) {
+        try {
+            double tien = Double.parseDouble(txtTienQuy.getText().trim());
+            if (tien < 0) throw new NumberFormatException();
 
-        // Panel chứa các nút "Mở Ca" và "Đóng"
-        JPanel buttonPanel = new JPanel();
-        buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 100, 5)); // Khoảng cách giữa các nút
+            txtTienQuy.setEditable(false);
+            btnXacNhan.setEnabled(false);
+            btnMoCa.setEnabled(true);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Vui lòng nhập số tiền hợp lệ!",
+                    "",
+                    JOptionPane.ERROR_MESSAGE);
+            txtTienQuy.requestFocus();
+        }
+    }
 
-        JButton openButton = new JButton("Mở Ca");
-        openButton.setBackground(Color.GREEN); // Nút màu xanh lá cây
-        Dimension buttonSize = new Dimension(120, 30); // Kích thước nút
-        openButton.setPreferredSize(buttonSize);
+    private void thucHienMoCa(ActionEvent e) {
+        try {
+            DAO_CaLam dao = new DAO_CaLam();
 
-        JButton closeButton = new JButton("Đóng");
-        closeButton.setBackground(Color.RED); // Nút màu đỏ
-        closeButton.setPreferredSize(buttonSize);
+            // Kiểm tra ca đang hoạt động
+            if (dao.getCaLamDangHoatDong() != null) {
+                throw new IllegalStateException("Đang có ca làm việc đang mở!");
+            }
 
-        buttonPanel.add(openButton);
-        buttonPanel.add(closeButton);
+            // Tạo ca mới
+            CaLam ca = new CaLam();
+            ca.setMaCaLam(dao.generateMaCaLam());
+            ca.setNhanVien(nhanVien);
+            ca.setTrangThai(CaLam.DANG_HOAT_DONG);
+            ca.setTienQuy(Double.parseDouble(txtTienQuy.getText().trim()));
+            ca.setThoiGianMo(LocalDateTime.now());
 
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+            if (dao.themCaLam(ca)) {
+                success = true;
+                JOptionPane.showMessageDialog(this,
+                        "Mở ca thành công!\nMã ca: " + ca.getMaCaLam(),
+                        "",
+                        JOptionPane.INFORMATION_MESSAGE);
+                dispose();
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Lỗi: " + ex.getMessage(),
+                    "",
+                    JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+        }
+    }
 
-        // Thêm một đường viền màu đỏ phía trên buttonPanel
-        JPanel bottomPanel = new JPanel(new BorderLayout());
-        bottomPanel.add(buttonPanel, BorderLayout.CENTER);
-        bottomPanel.setBorder(BorderFactory.createMatteBorder(2, 0, 0, 0, Color.RED));
+    private void xacNhanThoat() {
+        UIManager.put("OptionPane.yesButtonText", "Có");
+        UIManager.put("OptionPane.noButtonText", "Không");
 
-        // Thêm các thành phần vào JFrame
-        frame.add(topPanel, BorderLayout.NORTH);
+        if (JOptionPane.showConfirmDialog(this,
+                "Bạn có chắc chắn muốn hủy thao tác mở ca?",
+                "",
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            dispose();
+        }
+    }
 
-        frame.add(tableScrollPane, BorderLayout.CENTER);
-
-        frame.add(bottomPanel, BorderLayout.SOUTH);
-
-        // Hiển thị giao diện
-        frame.setVisible(true);
+    public boolean isSuccess() {
+        return success;
     }
 }

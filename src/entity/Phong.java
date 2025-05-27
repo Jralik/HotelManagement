@@ -6,6 +6,18 @@ public class Phong {
 	private LoaiPhong loaiPhong;
 	private int soTang;
 	private String trangThai;
+	
+	public Phong(String maPhong, String tenPhong, LoaiPhong loaiPhong, int soTang, String trangThai) {
+		super();
+		this.maPhong = maPhong;
+		this.tenPhong = tenPhong;
+		this.loaiPhong = loaiPhong;
+		this.soTang = soTang;
+		this.trangThai = trangThai;
+	}
+	public Phong() {
+		// TODO Auto-generated constructor stub
+	}
 	public String getMaPhong() {
 		return maPhong;
 	}
@@ -36,6 +48,4 @@ public class Phong {
 	public void setTrangThai(String trangThai) {
 		this.trangThai = trangThai;
 	}
-	
-	
 }

@@ -1,159 +1,194 @@
 package gui;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.Image;
-import java.awt.Toolkit;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.sql.SQLException;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.SwingConstants;
-
-import entity.Taikhoan;
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import entity.NhanVien;
 
 public class TrangChu {
-    public static void main(String[] args) {
-    	
-        JFrame frame = new JFrame("Hotel Management");
+    private String[] menuItems;
+    private JButton currentSelectedButton = null;
+    private NhanVien eNhanVien;
+    private JPanel contentPanel;
+    private JFrame frame;
+    private JPanel menu;
+
+    public TrangChu(NhanVien eNhanVien) {
+        this.eNhanVien = eNhanVien;
+        initializeUI();
+    }
+
+    private void initializeUI() {
+        frame = new JFrame("Hotel Management");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
         frame.setLayout(new BorderLayout());
         frame.setUndecorated(true);
-        // Sidebar panel chiếm 20% chiều rộng màn hình
+        
+        // Content Panel
+        contentPanel = new JPanel(new BorderLayout());
+        TrangChu2 trangChu2 = new TrangChu2(eNhanVien);
+        contentPanel.add(trangChu2, BorderLayout.CENTER);
+
+        // Sidebar
+        JPanel sidebar = createSidebar();
+        frame.add(sidebar, BorderLayout.WEST);
+        frame.add(contentPanel, BorderLayout.CENTER);
+        frame.setVisible(true);
+    }
+
+    private JPanel createSidebar() {
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        int sidebarWidth = (int) (screenSize.width * 0.15);
+        int sidebarWidth = (int) (screenSize.width * 0.17);
 
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setPreferredSize(new Dimension(sidebarWidth, 0)); 
+        sidebar.setPreferredSize(new Dimension(sidebarWidth, 0));
         sidebar.setBackground(new Color(23, 32, 42));
 
-        // Logo and Hotel Name Panel
-        JPanel logoPanel = new JPanel();
-        logoPanel.setLayout(new FlowLayout(FlowLayout.CENTER)); // Căn giữa ngang
-        logoPanel.setBackground(new Color(23, 32, 42));
-        logoPanel.setBorder(BorderFactory.createEmptyBorder(25, 0, 0, 0)); // padding
+        // Logo Panel
+        sidebar.add(createLogoPanel(sidebarWidth));
 
-        // Logo ảnh
-        // Tính chiều rộng 60% của sidebar
+        // Menu
+        menu = new JPanel(new GridLayout(11, 1, 0, 5));
+        menu.setBackground(new Color(40, 60, 80));
+
+        if (eNhanVien.getLoaiNhanVien().equals("LT")) {
+            menuItems = new String[]{"Trang Chủ", "Mở ca - Kết ca", "Tìm kiếm", "Quản lý đặt phòng",
+                    "Quản lý khách hàng", "Quản lý lưu trú"};
+        } else {
+            menuItems = new String[]{"Trang Chủ", "Mở ca - Kết ca", "Tìm kiếm", "Quản lý đặt phòng",
+                    "Quản lý khách hàng", "Quản lý lưu trú", "Quản lý phòng", "Quản lý nhân viên", 
+                    "Quản lý dịch vụ", "Quản lí khuyến mãi", "Thống kê"};
+        }
+
+        createMenuButtons();
+        sidebar.add(menu);
+
+        // User Panel
+        sidebar.add(createUserPanel());
+
+        return sidebar;
+    }
+
+    private JPanel createLogoPanel(int sidebarWidth) {
+        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        logoPanel.setBackground(new Color(23, 32, 42));
+        logoPanel.setBorder(BorderFactory.createEmptyBorder(13, 0, 0, 0));
+        logoPanel.setPreferredSize(new Dimension(Integer.MAX_VALUE, 140));
+
         int logoWidth = (int) (sidebarWidth * 0.5);
         int logoHeight = 100;
 
-        // Tạo logo image
-        ImageIcon logoIcon = new ImageIcon("img\\logoKhachSan.png");
+        ImageIcon logoIcon = new ImageIcon("img/logoKhachSan.png");
         Image logoImage = logoIcon.getImage().getScaledInstance(logoWidth, logoHeight, Image.SCALE_SMOOTH);
         JLabel logoLabel = new JLabel(new ImageIcon(logoImage));
 
-        // Tên khách sạn bên phải logo
         JPanel hotelNamePanel = new JPanel();
         hotelNamePanel.setLayout(new BoxLayout(hotelNamePanel, BoxLayout.Y_AXIS));
         hotelNamePanel.setBackground(new Color(23, 32, 42));
 
-        JLabel hotelName1 = new JLabel("HOTELL");
-        hotelName1.setFont(new Font("Arial", Font.BOLD, 20));
+        JLabel hotelName1 = new JLabel("HOTEL");
+        hotelName1.setFont(new Font("Arial", Font.BOLD, 22));
         hotelName1.setForeground(Color.WHITE);
 
         JLabel hotelName2 = new JLabel("MiLoNg");
-        hotelName2.setFont(new Font("Serif", Font.BOLD, 18));
+        hotelName2.setFont(new Font("Serif", Font.BOLD, 20));
         hotelName2.setForeground(new Color(145, 117, 6));
-        //hotelName2.setForeground(Color.WHITE);
 
         hotelNamePanel.add(hotelName1);
         hotelNamePanel.add(hotelName2);
 
-        // Thêm logo và tên vào panel ngang
         logoPanel.add(logoLabel);
-        logoPanel.add(Box.createHorizontalStrut(0)); // khoảng cách giữa ảnh và chữ
+        logoPanel.add(Box.createHorizontalStrut(0));
         logoPanel.add(hotelNamePanel);
+        logoPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Thêm logoPanel vào sidebar
-        sidebar.add(logoPanel);
+        return logoPanel;
+    }
 
-
-        // Main content panel
-        JPanel contentPanel = new JPanel(new BorderLayout());
-        TrangChu2 trangChuContent = new TrangChu2();
-        contentPanel.add(trangChuContent, BorderLayout.CENTER);
-
-        // Sidebar buttons
-        JPanel menu = new JPanel();
-        menu.setLayout(new GridLayout(0, 1, 0, 5));
-        menu.setBackground(new Color(40, 60, 80));
-
-        String[] menuItems = {"Trang Chủ", "Mở ca - Kết ca", "Tìm kiếm", "Quản lý đặt phòng", "Quản lý khách hàng",
-                "Quản lý lưu trú", "Quản lý phòng", "Quản lý nhân viên", "Quản lý dịch vụ", "Quản lí khuyến mãi", "Thống kê"};
-
+    private void createMenuButtons() {
         for (String item : menuItems) {
             JButton button = new JButton(item);
-            button.setFont(new Font("Arial", Font.PLAIN, 16));
-            button.setHorizontalAlignment(SwingConstants.LEFT);
-            button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-            button.setBackground(new Color(40, 60, 80));
-            button.setForeground(Color.WHITE);
-            button.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-            button.setFocusPainted(false);
-
+            styleMenuButton(button);
             addHoverEffect(button);
-            addMenuAction(button, item, contentPanel, menu); // <-- truyền menu ở đây
+            addMenuAction(button, item, eNhanVien);
 
             menu.add(button);
+            
+            // Highlight "Trang Chủ" by default with animation
+            if (item.equals("Trang Chủ")) {
+                animateButtonSelection(button);
+                currentSelectedButton = button;
+            }
         }
+    }
 
-        sidebar.add(menu);
+    private void styleMenuButton(JButton button) {
+        button.setFont(new Font("Arial", Font.PLAIN, 17));
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setBackground(new Color(40, 60, 80));
+        button.setForeground(Color.WHITE);
+        button.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        button.setFocusPainted(false);
+        button.setIcon(getMenuIcon(button.getText()));
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setIconTextGap(10);
+    }
 
-        // User Panel at bottom
-
+    private JPanel createUserPanel() {
         JPanel userPanel = new JPanel();
         userPanel.setLayout(new BoxLayout(userPanel, BoxLayout.X_AXIS));
         userPanel.setBackground(new Color(23, 32, 42));
+        userPanel.setPreferredSize(new Dimension(Integer.MAX_VALUE, 100));
 
-        // Icon người dùng
-        ImageIcon userIcon = new ImageIcon("img\\anhdaidien.jpg");
+        ImageIcon userIcon = new ImageIcon("img/anhdaidien.jpg");
         Image userImage = userIcon.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
         JLabel userIconLabel = new JLabel(new ImageIcon(userImage));
 
-        // Label tên
-        JLabel userLabel = new JLabel("<html>Quản Lí<br>D.XANH</html>");
-        userLabel.setFont(new Font("Serif", Font.BOLD, 16));
+        String chucVu = eNhanVien.getMaNhanVien().contains("QL") ? "Quản lý" : "Lễ tân";
+        String tenNhanVien = eNhanVien.getTenNhanVien();
+        JLabel userLabel = new JLabel("<html>" + chucVu + "<br>" + tenNhanVien + "</html>");
+        userLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
         userLabel.setForeground(new Color(220, 20, 60));
 
-        // Icon more (nằm lệch lên)
-        ImageIcon moreIcon = new ImageIcon("img\\More.png");
+        ImageIcon moreIcon = new ImageIcon("img/More.png");
         Image moreImage = moreIcon.getImage().getScaledInstance(25, 25, Image.SCALE_SMOOTH);
         JLabel moreIconLabel = new JLabel(new ImageIcon(moreImage));
 
-        // Tạo panel dọc chứa moreIconLabel và đẩy nó lên trên
         Box moreBox = Box.createVerticalBox();
-        moreBox.add(Box.createVerticalStrut(5)); // Đẩy lên bằng cách giảm strut
+        moreBox.add(Box.createVerticalStrut(5));
         moreBox.add(moreIconLabel);
         moreBox.add(Box.createVerticalGlue());
 
-        // Thêm vào hàng ngang
         userPanel.add(Box.createHorizontalStrut(10));
         userPanel.add(userIconLabel);
         userPanel.add(Box.createHorizontalStrut(10));
         userPanel.add(userLabel);
         userPanel.add(Box.createHorizontalGlue());
+        moreBox.add(Box.createHorizontalStrut(10));
+
+        JPopupMenu userMenu = createUserPopupMenu();
+        moreIconLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                userMenu.show(moreIconLabel, e.getX(), e.getY());
+            }
+        });
+        moreIconLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
         userPanel.add(moreBox);
-        userPanel.add(Box.createHorizontalStrut(10));
-        
+        return userPanel;
+    }
+
+    private JPopupMenu createUserPopupMenu() {
         JPopupMenu userMenu = new JPopupMenu();
         JMenuItem menuThongTinNhanVien = new JMenuItem("Thông tin cá nhân");
         JMenuItem menuThongTinKhachSan = new JMenuItem("Thông tin khách sạn");
@@ -166,122 +201,311 @@ public class TrangChu {
         userMenu.addSeparator();
         userMenu.add(menuDangXuat);
 
-        moreIconLabel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                userMenu.show(moreIconLabel, e.getX(), e.getY());
+        addUserMenuActions(menuThongTinNhanVien, menuThongTinKhachSan, menuTroGiup, menuDangXuat);
+        return userMenu;
+    }
+
+    private void addUserMenuActions(JMenuItem menuThongTinNhanVien, JMenuItem menuThongTinKhachSan, 
+                                   JMenuItem menuTroGiup, JMenuItem menuDangXuat) {
+        menuThongTinNhanVien.addActionListener(e -> showEmployeeInfo());
+        menuThongTinKhachSan.addActionListener(e -> showHotelInfo());
+        menuTroGiup.addActionListener(e -> showHelpInfo());
+        menuDangXuat.addActionListener(e -> logout());
+    }
+
+    private void showEmployeeInfo() {
+        JPanel infoPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        
+        infoPanel.add(new JLabel("Mã nhân viên:"));
+        infoPanel.add(new JLabel(eNhanVien.getMaNhanVien()));
+        
+        infoPanel.add(new JLabel("Tên nhân viên:"));
+        infoPanel.add(new JLabel(eNhanVien.getTenNhanVien()));
+        
+        infoPanel.add(new JLabel("Loại nhân viên:"));
+        infoPanel.add(new JLabel(eNhanVien.getLoaiNhanVien()));
+        
+        infoPanel.add(new JLabel("Ngày vào làm:"));
+        infoPanel.add(new JLabel(eNhanVien.getNgayVaoLam().toString()));
+        
+        infoPanel.add(new JLabel("Số điện thoại:"));
+        infoPanel.add(new JLabel(eNhanVien.getsDT()));
+        
+        infoPanel.add(new JLabel("Email:"));
+        infoPanel.add(new JLabel(eNhanVien.getEmail()));
+        
+        infoPanel.add(new JLabel("Trạng thái:"));
+        infoPanel.add(new JLabel(eNhanVien.getTrangThai()));
+        
+        JOptionPane.showMessageDialog(frame, infoPanel, "", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void showHotelInfo() {
+        Object[] options = {"Có", "Không"};
+        int response = JOptionPane.showOptionDialog(
+                frame,
+                "Bạn có muốn mở trang giới thiệu khách sạn không?",
+                "Mở trang web",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        if (response == JOptionPane.YES_OPTION) {
+            try {
+                Desktop.getDesktop().browse(new URI("http://nguyenvannguyen.x10.mx/index.html"));
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        });
-        moreIconLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-        addUserMenuActions(frame, menuThongTinNhanVien, menuThongTinKhachSan, menuTroGiup, menuDangXuat);
-        sidebar.add(userPanel);
-
-        frame.add(sidebar, BorderLayout.WEST);
-        frame.add(contentPanel, BorderLayout.CENTER);
-        frame.setVisible(true);
+        }
     }
 
-    // ============================== HÀM PHỤ ==============================
 
-    private static JPanel createPanelForContent(String item) {
-        JPanel panel = new JPanel(new BorderLayout());
-        JLabel label = new JLabel(item, SwingConstants.CENTER);
-        label.setFont(new Font("Times New Roman", Font.BOLD, 22));
-        panel.add(label, BorderLayout.CENTER);
-        panel.setBackground(new Color(23, 32, 42));
-        label.setForeground(Color.WHITE);
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0)); // padding
-        return panel;
+    private void showHelpInfo() {
+        Object[] options = {"Có", "Không"};
+        int response = JOptionPane.showOptionDialog(
+                frame,
+                "Bạn có muốn mở trang web trợ giúp không?",
+                "Trợ giúp",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        if (response == JOptionPane.YES_OPTION) {
+            try {
+                Desktop.getDesktop().browse(new URI("http://nguyenvannguyen.x10.mx/TroGiup.html"));
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(frame,
+                        "Không thể mở trình duyệt. Vui lòng truy cập thủ công:\nhttp://nguyenvannguyen.x10.mx/TroGiup.html",
+                        "Lỗi",
+                        JOptionPane.ERROR_MESSAGE);
+                e.printStackTrace();
+            }
+        }
     }
 
-    private static void addHoverEffect(JButton button) {
+
+
+    private void logout() {
+        Object[] options = {"Có", "Không"};
+        int confirm = JOptionPane.showOptionDialog(frame, 
+                "Bạn có chắc chắn muốn đăng xuất?", 
+                "",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]);
+        
+        if (confirm == JOptionPane.YES_OPTION) {
+            frame.dispose();
+            new DangNhap().setVisible(true);
+        }
+    }
+
+    private ImageIcon getMenuIcon(String menuItem) {
+        String iconPath = switch (menuItem) {
+            case "Trang Chủ" -> "img/home.jpeg";
+            case "Mở ca - Kết ca" -> "img/shift.jpeg";
+            case "Tìm kiếm" -> "img/search.jpeg";
+            case "Quản lý đặt phòng" -> "img/booking.jpeg";
+            case "Quản lý khách hàng" -> "img/customer.jpeg";
+            case "Quản lý lưu trú" -> "img/stay.jpeg";
+            case "Quản lý phòng" -> "img/room.jpeg";
+            case "Quản lý nhân viên" -> "img/staff.jpeg";
+            case "Quản lý dịch vụ" -> "img/service.jpeg";
+            case "Quản lí khuyến mãi" -> "img/promotion.jpeg";
+            case "Thống kê" -> "img/statistic.jpeg";
+            default -> "img/default.jpeg";
+        };
+
+        try {
+            BufferedImage original = ImageIO.read(new File(iconPath));
+            BufferedImage processed = new BufferedImage(
+                    original.getWidth(), original.getHeight(), BufferedImage.TYPE_INT_ARGB);
+
+            for (int y = 0; y < original.getHeight(); y++) {
+                for (int x = 0; x < original.getWidth(); x++) {
+                    int rgba = original.getRGB(x, y);
+                    Color color = new Color(rgba, true);
+                    if (color.getRed() > 240 && color.getGreen() > 240 && color.getBlue() > 240) {
+                        processed.setRGB(x, y, 0x00FFFFFF);
+                    } else {
+                        processed.setRGB(x, y, rgba);
+                    }
+                }
+            }
+
+            Image scaled = processed.getScaledInstance(24, 24, Image.SCALE_SMOOTH);
+            return new ImageIcon(scaled);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private void addHoverEffect(JButton button) {
         button.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                button.setBackground(new Color(100, 150, 255));
+                if (button != currentSelectedButton) {
+                    button.setBackground(new Color(100, 150, 255));
+                }
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                button.setBackground(new Color(40, 60, 80));
+                if (button != currentSelectedButton) {
+                    button.setBackground(new Color(40, 60, 80));
+                }
             }
         });
     }
-    
-    private static void addMenuAction(JButton button, String item, JPanel contentPanel, JPanel menuPanel) {
+
+    private void addMenuAction(JButton button, String item, NhanVien eNhanVien) {
         button.addActionListener(e -> {
-            // Đổi nội dung chính
             contentPanel.removeAll();
-            if (item.equals("Trang Chủ")) {
-                contentPanel.add(new TrangChu2(), BorderLayout.CENTER);
-            } else if(item.equals("Mở ca - Kết ca")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	
-                contentPanel.add(new MoCa_KetCa(), BorderLayout.CENTER);
-            } else if(item.equals("Tìm kiếm")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-                contentPanel.add(new TimKiem(), BorderLayout.CENTER);
-            }  else if (item.equals("Quản lý đặt phòng")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-                contentPanel.add(new QuanLyDatPhong(), BorderLayout.CENTER);
-            } else if(item.equals("Quản lý khách hàng")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new QuanLyKhachHang(), BorderLayout.CENTER);
-            } else if(item.equals("Quản lý lưu trú")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new QuanLyLuuTru(), BorderLayout.CENTER);
-            } else if(item.equals("Quản lý phòng")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new QuanLyPhong(), BorderLayout.CENTER);
-            } else if(item.equals("Quản lý nhân viên")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new QuanLyNhanVien(), BorderLayout.CENTER);
-            } else if(item.equals("Quản lý dịch vụ")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new QuanLyDichVu(), BorderLayout.CENTER);
-            } else if(item.equals("Quản lí khuyến mãi")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new QuanLyKhuyenMai(), BorderLayout.CENTER);
-            } else if(item.equals("Thống kê")) {
-            	contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
-            	contentPanel.add(new ThongKe(), BorderLayout.CENTER);
-            } 
             
+            switch (item) {
+                case "Trang Chủ":
+                    contentPanel.add(new TrangChu2(eNhanVien), BorderLayout.CENTER);
+                    break;
+                case "Mở ca - Kết ca":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new MoCa_KetCa(eNhanVien), BorderLayout.CENTER);
+                    break;
+                case "Tìm kiếm":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new TimKiem(), BorderLayout.CENTER);
+                    break;
+                case "Quản lý đặt phòng":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyDatPhong(eNhanVien), BorderLayout.CENTER);
+                    break;
+                case "Quản lý khách hàng":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyKhachHang(), BorderLayout.CENTER);
+                    break;
+                case "Quản lý lưu trú":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyLuuTru(eNhanVien), BorderLayout.CENTER);
+                    break;
+                case "Quản lý phòng":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyPhong(), BorderLayout.CENTER);
+                    break;
+                case "Quản lý nhân viên":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyNhanVien(), BorderLayout.CENTER);
+                    break;
+                case "Quản lý dịch vụ":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyDichVu(), BorderLayout.CENTER);
+                    break;
+                case "Quản lí khuyến mãi":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+				try {
+					contentPanel.add(new QuanLyKhuyenMai(), BorderLayout.CENTER);
+				} catch (SQLException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
+                    break;
+                case "Thống kê":
+                    contentPanel.add(createPanelForContent(item), BorderLayout.NORTH);
+                    contentPanel.add(new ThongKe(), BorderLayout.CENTER);
+                    break;
+            }
+
             contentPanel.revalidate();
             contentPanel.repaint();
 
-            // Reset màu tất cả các button trong menu
-            for (Component comp : menuPanel.getComponents()) {
-                if (comp instanceof JButton && comp != button) {
-                    comp.setBackground(new Color(40, 60, 80)); // màu gốc
-                }
+            if (currentSelectedButton != null) {
+                animateButtonDeselection(currentSelectedButton);
             }
-            
-            // Đổi màu nút đang chọn
-            button.setBackground(new Color(50, 100, 237)); // màu được chọn
+            animateButtonSelection(button);
+            currentSelectedButton = button;
         });
     }
-    
 
-    private static void addUserMenuActions(JFrame frame, JMenuItem menuThongTinNhanVien, JMenuItem menuThongTinKhachSan, JMenuItem menuTroGiup, JMenuItem menuDangXuat) {
-    	menuThongTinNhanVien.addActionListener(e -> {
-            JOptionPane.showMessageDialog(frame, "Thông tin cá nhân đang được cập nhật.");
-        });
-    	menuThongTinKhachSan.addActionListener(e -> {
-            JOptionPane.showMessageDialog(frame, "Thông tin đang được cập nhật.");
-        });
+    private JPanel createPanelForContent(String item) {
+        JPanel panel = new JPanel(new BorderLayout());
+        JLabel label = new JLabel(item, SwingConstants.CENTER);
+        label.setFont(new Font("Times New Roman", Font.BOLD, 22));
+        panel.add(label, BorderLayout.CENTER);
+        panel.setBackground(new Color(63, 72, 140));
+        label.setForeground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        return panel;
+    }
 
-        menuTroGiup.addActionListener(e -> {
-            JOptionPane.showMessageDialog(frame, "Chức năng đổi mật khẩu sẽ sớm có.");
-        });
-
-        menuDangXuat.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(frame, "Bạn có chắc chắn muốn đăng xuất?", "Đăng xuất", JOptionPane.YES_NO_OPTION);
-            if (confirm == JOptionPane.YES_OPTION) {
-                frame.dispose(); // Ẩn giao diện hiện tại
-                new DangNhap().setVisible(true); // Hiển thị lại màn hình đăng nhập
+    private void animateButtonSelection(JButton button) {
+        Timer timer = new Timer(10, new ActionListener() {
+            private int r = 40, g = 60, b = 80;
+            private final int targetR = 50, targetG = 100, targetB = 237;
+            
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (r < targetR) r += 2;
+                if (g < targetG) g += 4;
+                if (b < targetB) b += 5;
+                
+                button.setBackground(new Color(Math.min(r, targetR), Math.min(g, targetG), Math.min(b, targetB)));
+                
+                if (r >= targetR && g >= targetG && b >= targetB) {
+                    ((Timer)e.getSource()).stop();
+                }
             }
         });
+        timer.start();
+    }
+
+    private void animateButtonDeselection(JButton button) {
+        Timer timer = new Timer(10, new ActionListener() {
+            private int r = 50, g = 100, b = 237;
+            private final int targetR = 40, targetG = 60, targetB = 80;
+            
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (r > targetR) r -= 2;
+                if (g > targetG) g -= 4;
+                if (b > targetB) b -= 5;
+                
+                button.setBackground(new Color(Math.max(r, targetR), Math.max(g, targetG), Math.max(b, targetB)));
+                
+                if (r <= targetR && g <= targetG && b <= targetB) {
+                    ((Timer)e.getSource()).stop();
+                }
+            }
+        });
+        timer.start();
+    }
+
+    public void navigateToBooking() {
+        for (Component comp : menu.getComponents()) {
+            if (comp instanceof JButton) {
+                JButton button = (JButton) comp;
+                if (button.getText().equals("Quản lý đặt phòng")) {
+                    contentPanel.removeAll();
+                    contentPanel.add(createPanelForContent("Quản lý đặt phòng"), BorderLayout.NORTH);
+                    contentPanel.add(new QuanLyDatPhong(eNhanVien), BorderLayout.CENTER);
+                    contentPanel.revalidate();
+                    contentPanel.repaint();
+                    
+                    if (currentSelectedButton != null) {
+                        animateButtonDeselection(currentSelectedButton);
+                    }
+                    animateButtonSelection(button);
+                    currentSelectedButton = button;
+                    break;
+                }
+            }
+        }
     }
 }

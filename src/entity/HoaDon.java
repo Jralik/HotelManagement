@@ -1,29 +1,50 @@
 package entity;
 
+import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+
+import dao.DAO_PhuThu;
 
 public class HoaDon {
+    private String maHD;
+    private LocalDateTime ngayLapHoaDon;
+    private double thueVAT;
+    private double thueDichVu;
+    private NhanVien nhanVien;
+    private KhachHang khachHang;
+    private PhieuDatPhong phieuDatPhong;
+    private KhuyenMai khuyenMai;
+    private double thanhTien;
+    private String trangThai;
 
-	private String MaHD;
-	private LocalDateTime ngayLapHoaDon;
-	private double thueVAT;
-	private double thueDichVu;
-	private NhanVien nhanVien;
-	private KhachHang khachHang;
-	private ChiTietPhieuDatPhong chiTietPhieuDatPhong;
-	private double thanhTien;
-	private String trangThai;
-	private KhuyenMai khuyenMai;
+    // Constructors
+    public HoaDon() {
+    }
 
-	public String getMaHD() {
-        return MaHD;
+    public HoaDon(String maHD, LocalDateTime ngayLapHoaDon, double thueVAT, double thueDichVu, 
+                 NhanVien nhanVien, KhachHang khachHang, PhieuDatPhong phieuDatPhong, 
+                 KhuyenMai khuyenMai, String trangThai) {
+        this.maHD = maHD;
+        this.ngayLapHoaDon = ngayLapHoaDon;
+        this.thueVAT = thueVAT;
+        this.thueDichVu = thueDichVu;
+        this.nhanVien = nhanVien;
+        this.khachHang = khachHang;
+        this.phieuDatPhong = phieuDatPhong;
+        this.khuyenMai = khuyenMai;
+        this.thanhTien = this.getThanhTien();
+        this.trangThai = trangThai;
+    }
+
+    // Getters and Setters
+    public String getMaHD() {
+        return maHD;
     }
 
     public void setMaHD(String maHD) {
-        if (maHD == null || !maHD.matches("^HD\\d{15}$")) {
-            throw new IllegalArgumentException("Mã hóa đơn không hợp lệ");
-        }
-        this.MaHD = maHD;
+        this.maHD = maHD;
     }
 
     public LocalDateTime getNgayLapHoaDon() {
@@ -31,16 +52,6 @@ public class HoaDon {
     }
 
     public void setNgayLapHoaDon(LocalDateTime ngayLapHoaDon) {
-        if (ngayLapHoaDon == null) {
-            throw new IllegalArgumentException("Ngày lập hóa đơn không được để trống");
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-        // So sánh chỉ phần ngày (không xét giờ phút giây)
-        if (!ngayLapHoaDon.toLocalDate().equals(now.toLocalDate())) {
-            throw new IllegalArgumentException("Ngày lập hóa đơn phải là ngày hiện tại");
-        }
-
         this.ngayLapHoaDon = ngayLapHoaDon;
     }
 
@@ -49,9 +60,6 @@ public class HoaDon {
     }
 
     public void setThueVAT(double thueVAT) {
-        if (thueVAT != 0.10) {
-            throw new IllegalArgumentException("Thuế VAT phải là 10%");
-        }
         this.thueVAT = thueVAT;
     }
 
@@ -60,9 +68,6 @@ public class HoaDon {
     }
 
     public void setThueDichVu(double thueDichVu) {
-        if (thueDichVu != 0.05) {
-            throw new IllegalArgumentException("Thuế dịch vụ phải là 5%");
-        }
         this.thueDichVu = thueDichVu;
     }
 
@@ -71,9 +76,6 @@ public class HoaDon {
     }
 
     public void setNhanVien(NhanVien nhanVien) {
-        if (nhanVien == null) {
-            throw new IllegalArgumentException("Nhân viên không được để trống");
-        }
         this.nhanVien = nhanVien;
     }
 
@@ -82,10 +84,15 @@ public class HoaDon {
     }
 
     public void setKhachHang(KhachHang khachHang) {
-        if (khachHang == null) {
-            throw new IllegalArgumentException("Khách hàng không được để trống");
-        }
         this.khachHang = khachHang;
+    }
+
+    public PhieuDatPhong getPhieuDatPhong() {
+        return phieuDatPhong;
+    }
+
+    public void setPhieuDatPhong(PhieuDatPhong phieuDatPhong) {
+        this.phieuDatPhong = phieuDatPhong;
     }
 
     public KhuyenMai getKhuyenMai() {
@@ -93,39 +100,105 @@ public class HoaDon {
     }
 
     public void setKhuyenMai(KhuyenMai khuyenMai) {
-        if (khuyenMai == null) {
-            throw new IllegalArgumentException("Khuyến mãi không được để trống");
-        }
         this.khuyenMai = khuyenMai;
     }
 
-	public HoaDon(String maHD, LocalDateTime ngayLapHoaDon, double thueVAT, double thueDichVu, NhanVien nhanVien,
-			KhachHang khachHang, ChiTietPhieuDatPhong chiTietPhieuDatPhong, double thanhTien, String trangThai,
-			KhuyenMai khuyenMai) {
-		super();
-		MaHD = maHD;
-		this.ngayLapHoaDon = ngayLapHoaDon;
-		this.thueVAT = thueVAT;
-		this.thueDichVu = thueDichVu;
-		this.nhanVien = nhanVien;
-		this.khachHang = khachHang;
-		this.chiTietPhieuDatPhong = chiTietPhieuDatPhong;
-		this.thanhTien = thanhTien;
-		this.trangThai = trangThai;
-		this.khuyenMai = khuyenMai;
-	}
-
-	public HoaDon() {
-		super();
-	}
-
-	@Override
-	public String toString() {
-		return "HoaDon [MaHD=" + MaHD + ", ngayLapHoaDon=" + ngayLapHoaDon + ", thueVAT=" + thueVAT + ", thueDichVu="
-				+ thueDichVu + ", nhanVien=" + nhanVien + ", khachHang=" + khachHang + ", chiTietPhieuDatPhong="
-				+ chiTietPhieuDatPhong + ", thanhTien=" + thanhTien + ", trangThai=" + trangThai + ", khuyenMai="
-				+ khuyenMai + "]";
-	}
+    public double tinhTienPhuThu() {
+    	//Lấy phụ thu nếu có
+    	double tienPhuThu = 0; 
+    	try {
+			List<PhuThu> phuThuCuaPhong = new DAO_PhuThu().getPhuThuTheoHoaDon(this.maHD);
+			for(int i = 0; i < phuThuCuaPhong.size(); i++) {
+				tienPhuThu += phuThuCuaPhong.get(i).getTienPhuThu();
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return tienPhuThu;
+    }
     
-    
+    public double tinhThanhTien() {
+    	//Lấy phụ thu nếu có
+    	double tienPhuThu = tinhTienPhuThu(); 
+    	
+        // Lấy tổng tiền phòng từ phiếu đặt phòng
+        double tienPhong = phieuDatPhong.tinhTongTienPhong();
+        
+        // Lấy tổng tiền dịch vụ từ phiếu đặt phòng
+        double tienDichVu = phieuDatPhong.tinhTongTienDichVu();
+        
+        // Tính tổng tiền trước thuế
+        double tongTienTruocThue = tienPhong + tienDichVu;
+        
+        // Tính tổng thuế
+        double tongThue = ((tongTienTruocThue + tienPhuThu) * thueVAT / 100) + 
+                         (tongTienTruocThue * thueDichVu / 100);
+        
+        // Tính tổng tiền sau thuế
+        double tongTienSauThue = tongTienTruocThue + tongThue + tienPhuThu;
+        
+        // Áp dụng khuyến mãi nếu có
+        if (khuyenMai != null) {
+            double giamGia = khuyenMai.getGiamGia(); // Giả sử getGiamGia() trả về số tiền hoặc %
+            // Nếu giảm giá tính theo %
+            tongTienSauThue = tongTienSauThue - tongTienTruocThue * giamGia/100;
+        } 
+        this.thanhTien = tongTienSauThue;
+        return this.thanhTien;
+    }
+
+    // Getter và Setter (cập nhật setThanhTien)
+    public double getThanhTien() {
+        return tinhThanhTien();
+    }
+
+    public void setThanhTien(double thanhTien) {
+        // Chỉ cho phép set giá trị khi đã có đầy đủ thông tin
+        if (phieuDatPhong != null) {
+            this.thanhTien = thanhTien;
+        } else {
+            throw new IllegalStateException("Không thể set thành tiền khi chưa có phiếu đặt phòng");
+        }
+    }
+
+
+    public String getTrangThai() {
+        return trangThai;
+    }
+
+    public void setTrangThai(String trangThai) {
+        this.trangThai = trangThai;
+    }
+
+    // equals() and hashCode()
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        HoaDon hoaDon = (HoaDon) o;
+        return Objects.equals(maHD, hoaDon.maHD);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(maHD);
+    }
+
+    // toString()
+    @Override
+    public String toString() {
+        return "HoaDon{" +
+                "maHD='" + maHD + '\'' +
+                ", ngayLapHoaDon=" + ngayLapHoaDon +
+                ", thueVAT=" + thueVAT +
+                ", thueDichVu=" + thueDichVu +
+                ", nhanVien=" + nhanVien +
+                ", khachHang=" + khachHang +
+                ", phieuDatPhong=" + phieuDatPhong +
+                ", khuyenMai=" + khuyenMai +
+                ", thanhTien=" + thanhTien +
+                ", trangThai='" + trangThai + '\'' +
+                '}';
+    }
 }

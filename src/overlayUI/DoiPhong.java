@@ -5,412 +5,481 @@ import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import com.toedter.calendar.JDateChooser;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+import dao.DAO_ChiTietPhieuDatPhong;
+import dao.DAO_HoaDon;
+import dao.DAO_PhieuDatPhong;
+import dao.DAO_Phong;
+import dao.DAO_PhuThu;
+import entity.ChiTietPhieuDatPhong;
+import entity.HoaDon;
+import entity.PhieuDatPhong;
+import entity.Phong;
+import entity.PhuThu;
 
 public class DoiPhong extends JFrame {
-    private JTextField txtCurrentRoom, txtCurrentType, txtCurrentCheckIn, txtCurrentCheckOut, txtCurrentGuests;
-    private JTextField txtCurrentPrice, txtCurrentDeposit, txtCurrentDescription;
-    private JTextField txtNewRoom, txtNewType, txtNewPrice, txtNewDeposit, txtAdditionalFee;
-    private JTextField txtFromTime, txtToTime;
-    private JTable roomTable;
-    private JDateChooser fromDateChooser, toDateChooser;
-    private JComboBox<String> roomTypeComboBox;
-    private Map<String, Room> roomMap = new HashMap<>();
-    private Room currentRoom;
-    private Room selectedRoom;
 
-    public DoiPhong() {
-        initializeSampleData();
+	private JTextField txtNewRoom, txtNewType, txtNewPrice, txtNewDeposit, txtAdditionalFee;
+	private JTable roomTable;
+	private JComboBox<String> roomTypeComboBox;
 
-        setTitle("Đổi phòng");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(950, 650);
-        setLocationRelativeTo(null);
+	private LocalDateTime ngayDen_time;
+	private LocalDateTime ngayTra_time;
+	private DefaultTableModel model;
+	private ArrayList<Phong> phongTrong;
+	private List<ChiTietPhieuDatPhong> dsPhong;
+	private JComboBox cbCurrentRoom;
+	private JTextField txtNgayDi;
+	private JTextField txtNgayDen;
+	private JTextField txtLoaiPhong;
+	private JTextField txtGiaPhong;
+	private JTextField txtSoNguoi;
+	private JTextField txtTienCoc;
+	private JTextField txtMoTa;
 
-        JPanel mainPanel = new JPanel(null);
-        mainPanel.setBackground(new Color(224, 220, 220));
+	public DoiPhong(PhieuDatPhong phieuDatPhong, String ngayDen, String ngayDi) {
 
-        // Tiêu đề
-        JLabel lblTitle = new JLabel("Đổi phòng", SwingConstants.CENTER);
-        lblTitle.setBounds(0, 10, 950, 30);
-        lblTitle.setFont(new Font("Arial", Font.BOLD, 20));
-        lblTitle.setForeground(new Color(0, 120, 215));
-        mainPanel.add(lblTitle);
+		setTitle("Đổi phòng");
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setSize(950, 650);
+		setLocationRelativeTo(null);
 
-        // Panel thông tin phòng hiện tại
-        JPanel currentRoomPanel = new JPanel(null);
-        currentRoomPanel.setBounds(50, 50, 850, 120);
-        currentRoomPanel.setBorder(new LineBorder(Color.GRAY));
-        currentRoomPanel.setBackground(Color.WHITE);
+		// FORMAT NGÀY GIỜ
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-        JLabel lblCurrentInfo = new JLabel("Thông tin phòng hiện tại");
-        lblCurrentInfo.setBounds(10, 5, 200, 20);
-        lblCurrentInfo.setFont(new Font("Arial", Font.BOLD, 14));
-        currentRoomPanel.add(lblCurrentInfo);
+		// PARSE ngày đến và ngày trả
+		ngayDen_time = LocalDateTime.parse(ngayDen, formatter);
+		ngayDen_time.withHour(0).withMinute(0);
+		ngayTra_time = LocalDateTime.parse(ngayDi, formatter);
+		ngayTra_time.withHour(23).withMinute(59);
 
-        addLabelAndTextField(currentRoomPanel, "Tên phòng:", 10, 30, txtCurrentRoom = new JTextField(), 100, 150);
-        addLabelAndTextField(currentRoomPanel, "Loại phòng:", 10, 60, txtCurrentType = new JTextField(), 100, 150);
-        addLabelAndTextField(currentRoomPanel, "Giá phòng:", 10, 90, txtCurrentPrice = new JTextField(), 100, 150);
-        
-        // Phần ngày đến
-        JLabel lblFromDate = new JLabel("Ngày đến:");
-        lblFromDate.setBounds(280, 30, 70, 20);
-        currentRoomPanel.add(lblFromDate);
-        
-        fromDateChooser = new JDateChooser();
-        fromDateChooser.setBounds(360, 30, 150, 20);
-        fromDateChooser.setDateFormatString("dd/MM/yyyy");
-        currentRoomPanel.add(fromDateChooser);
-        
-        txtFromTime = new JTextField("14:00");
-        txtFromTime.setBounds(560, 30, 50, 20);
-        currentRoomPanel.add(txtFromTime);
-        
-        // Phần ngày đi
-        JLabel lblToDate = new JLabel("Ngày đi:");
-        lblToDate.setBounds(280, 60, 70, 20);
-        currentRoomPanel.add(lblToDate);
-        
-        toDateChooser = new JDateChooser();
-        toDateChooser.setBounds(360, 60, 150, 20);
-        toDateChooser.setDateFormatString("dd/MM/yyyy");
-        currentRoomPanel.add(toDateChooser);
-        
-        txtToTime = new JTextField("10:00");
-        txtToTime.setBounds(560, 60, 50, 20);
-        currentRoomPanel.add(txtToTime);
-        
-        addLabelAndTextField(currentRoomPanel, "Số người:", 270, 90, txtCurrentGuests = new JTextField(), 70, 50);
-        addLabelAndTextField(currentRoomPanel, "Tiền cọc:", 400, 90, txtCurrentDeposit = new JTextField(), 70, 100);
-        addLabelAndTextField(currentRoomPanel, "Mô tả:", 590, 90, txtCurrentDescription = new JTextField(), 50, 200);
+		JPanel mainPanel = new JPanel(null);
+		mainPanel.setBackground(new Color(224, 220, 220));
 
-        mainPanel.add(currentRoomPanel);
+		// Tiêu đề
+		JLabel lblTitle = new JLabel("Đổi phòng", SwingConstants.CENTER);
+		lblTitle.setBounds(0, 10, 950, 30);
+		lblTitle.setFont(new Font("Arial", Font.BOLD, 20));
+		lblTitle.setForeground(new Color(0, 120, 215));
+		mainPanel.add(lblTitle);
 
-        // Panel lọc phòng
-        JPanel filterPanel = new JPanel(null);
-        filterPanel.setBounds(50, 180, 850, 60);
-        filterPanel.setBorder(new LineBorder(Color.GRAY));
-        filterPanel.setBackground(Color.WHITE);
-        
-        // ComboBox loại phòng
-        JLabel lblRoomType = new JLabel("Loại phòng:");
-        lblRoomType.setBounds(10, 20, 80, 20);
-        filterPanel.add(lblRoomType);
-        
-        roomTypeComboBox = new JComboBox<>(new String[]{"Tất cả", "Phòng Tiêu Chuẩn", "Phòng Cao Cấp", "Phòng Hạng Sang", "Phòng Thượng Hạng"});
-        roomTypeComboBox.setBounds(90, 20, 150, 20);
-        filterPanel.add(roomTypeComboBox);
-        
-        // Các nút chức năng
-        String[] buttonLabels = {"Phòng trống", "Nâng phòng", "Hạ phòng", "Chuyển phòng"};
-        int x = 260;
-        for (String label : buttonLabels) {
-            JButton btn = new JButton(label);
-            btn.setBounds(x, 20, 120, 20);
-            btn.setBackground(new Color(164, 102, 165));
-            btn.setForeground(Color.WHITE);
-            btn.addActionListener(e -> filterRooms(label));
-            filterPanel.add(btn);
-            x += 130;
-        }
-        
-        mainPanel.add(filterPanel);
+		// Panel thông tin phòng hiện tại
+		JPanel currentRoomPanel = new JPanel(null);
+		currentRoomPanel.setBounds(50, 50, 850, 120);
+		currentRoomPanel.setBorder(new LineBorder(Color.GRAY));
+		currentRoomPanel.setBackground(Color.WHITE);
 
-        // Bảng phòng các tầng
-        String[] columnNames = {"Tầng 1", "Tầng 2", "Tầng 3", "Tầng 4"};
-        Object[][] data = {
-            {"101 (Trống)", "201 (Đã đặt)", "301 (Đang sửa)", "401 (Trống)"},
-            {"102 (Trống)", "202 (Đã đặt)", "302 (Trống)", "402 (Trống)"},
-            {"103 (Trống)", "203 (Đã đặt)", "303 (Trống)", "403 (Trống)"},
-            {"104 (Trống)", "204 (Đã đặt)", "304 (Trống)", "404 (Trống)"},
-            {"105 (Trống)", "205 (Đã đặt)", "305 (Trống)", "405 (Trống)"}
-        };
-        
-        DefaultTableModel model = new DefaultTableModel(data, columnNames) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        
-        roomTable = new JTable(model);
-        roomTable.setRowHeight(30);
-        roomTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        
-        roomTable.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int row = roomTable.rowAtPoint(e.getPoint());
-                int col = roomTable.columnAtPoint(e.getPoint());
-                if (row >= 0 && col >= 0) {
-                    String roomNumber = ((String)roomTable.getValueAt(row, col)).split(" ")[0];
-                    selectedRoom = roomMap.get(roomNumber);
-                    if (selectedRoom != null) {
-                        updateNewRoomInfo();
-                    }
-                }
-            }
-        });
-        
-        JScrollPane scrollPane = new JScrollPane(roomTable);
-        scrollPane.setBounds(50, 250, 850, 150);
-        mainPanel.add(scrollPane);
+		JLabel lblCurrentInfo = new JLabel("Thông tin phòng hiện tại");
+		lblCurrentInfo.setBounds(10, 5, 200, 20);
+		lblCurrentInfo.setFont(new Font("Arial", Font.BOLD, 14));
+		currentRoomPanel.add(lblCurrentInfo);
 
-        // Panel thông tin phòng mới
-        JPanel newRoomPanel = new JPanel(null);
-        newRoomPanel.setBounds(50, 410, 850, 100);
-        newRoomPanel.setBorder(new LineBorder(Color.GRAY));
-        newRoomPanel.setBackground(Color.WHITE);
+		cbCurrentRoom = new JComboBox<>();
+		addLabelAndComboBox(currentRoomPanel, "Tên phòng:", 10, 30, cbCurrentRoom, 100, 150);
+		addLabelAndTextField(currentRoomPanel, "Loại phòng:", 10, 60, txtLoaiPhong = new JTextField(), 100, 150);
+		addLabelAndTextField(currentRoomPanel, "Giá phòng:", 10, 90, txtGiaPhong = new JTextField(), 100, 150);
 
-        JLabel lblNewInfo = new JLabel("Thông tin phòng mới");
-        lblNewInfo.setBounds(10, 5, 200, 20);
-        lblNewInfo.setFont(new Font("Arial", Font.BOLD, 14));
-        newRoomPanel.add(lblNewInfo);
+		addLabelAndTextField(currentRoomPanel, "Ngày đến:", 280, 30, txtNgayDen = new JTextField(), 100, 150);
+		addLabelAndTextField(currentRoomPanel, "Ngày đi:", 280, 60, txtNgayDi = new JTextField(), 100, 150);
 
-        addLabelAndTextField(newRoomPanel, "Tên phòng:", 10, 30, txtNewRoom = new JTextField(), 100, 150);
-        addLabelAndTextField(newRoomPanel, "Loại phòng:", 10, 60, txtNewType = new JTextField(), 100, 150);
-        
-        addLabelAndTextField(newRoomPanel, "Giá phòng:", 180, 30, txtNewPrice = new JTextField(), 100, 150);
-        addLabelAndTextField(newRoomPanel, "Tiền cọc:", 180, 60, txtNewDeposit = new JTextField(), 100, 150);
-        
-        addLabelAndTextField(newRoomPanel, "Tiền phụ thu:", 550, 45, txtAdditionalFee = new JTextField(), 100, 150);
+		addLabelAndTextField(currentRoomPanel, "Số người:", 270, 90, txtSoNguoi = new JTextField(), 70, 50);
+		addLabelAndTextField(currentRoomPanel, "Tiền cọc:", 400, 90, txtTienCoc = new JTextField(), 70, 100);
+		addLabelAndTextField(currentRoomPanel, "Mô tả:", 590, 90, txtMoTa = new JTextField(), 50, 200);
 
-        mainPanel.add(newRoomPanel);
+		mainPanel.add(currentRoomPanel);
 
-        // Nút Đổi phòng và Hủy
-        JButton btnDoiPhong = new JButton("Đổi phòng");
-        btnDoiPhong.setBounds(250, 520, 120, 40);
-        btnDoiPhong.setBackground(new Color(164, 102, 165));
-        btnDoiPhong.setForeground(Color.WHITE);
-        
-        btnDoiPhong.addActionListener(e -> {
-            if (selectedRoom == null) {
-                JOptionPane.showMessageDialog(this, "Vui lòng chọn phòng mới", "Lỗi", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            
-            int confirm = JOptionPane.showConfirmDialog(this, 
-                    "Xác nhận đổi từ phòng " + currentRoom.getRoomNumber() + " sang phòng " + selectedRoom.getRoomNumber() + "?",
-                    "Xác nhận đổi phòng", JOptionPane.YES_NO_OPTION);
-            
-            if (confirm == JOptionPane.YES_OPTION) {
-                currentRoom = selectedRoom;
-                updateCurrentRoomInfo();
-                JOptionPane.showMessageDialog(this, "Đổi phòng thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-            }
-        });
-        mainPanel.add(btnDoiPhong);
+		// Panel lọc phòng
+		JPanel filterPanel = new JPanel(null);
+		filterPanel.setBounds(50, 180, 850, 60);
+		filterPanel.setBorder(new LineBorder(Color.GRAY));
+		filterPanel.setBackground(Color.WHITE);
 
-        JButton btnHuy = new JButton("Hủy");
-        btnHuy.setBounds(550, 520, 120, 40);
-        btnHuy.setBackground(Color.RED);
-        btnHuy.setForeground(Color.WHITE);
-        
-        btnHuy.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                int confirm = JOptionPane.showConfirmDialog(DoiPhong.this, 
-                        "Bạn có chắc chắn muốn thoát?", 
-                        "Xác nhận thoát", 
-                        JOptionPane.YES_NO_OPTION);
-                
-                if (confirm == JOptionPane.YES_OPTION) {
-                    dispose(); // Đóng cửa sổ hiện tại nếu người dùng chọn "Có"
-                }
-            }
-        });
+		// ComboBox loại phòng
+		JLabel lblRoomType = new JLabel("Loại phòng:");
+		lblRoomType.setBounds(10, 20, 80, 20);
+		filterPanel.add(lblRoomType);
 
-        mainPanel.add(btnHuy);
+		roomTypeComboBox = new JComboBox<>(
+				new String[] { "Tất cả", "Tiêu Chuẩn", "Cao Cấp", "Hạng Sang", "Thượng Hạng" });
+		roomTypeComboBox.setBounds(90, 20, 150, 20);
+		filterPanel.add(roomTypeComboBox);
 
-        // Thiết lập phòng hiện tại ban đầu
-        currentRoom = roomMap.get("101");
-        updateCurrentRoomInfo();
+		// Các nút chức năng
+		String[] buttonLabels = { "Phòng trống", "Nâng phòng", "Hạ phòng", "Chuyển phòng" };
+		int x = 260;
+		for (String label : buttonLabels) {
+			JButton btn = new JButton(label);
+			btn.setBounds(x, 20, 120, 20);
+			btn.setBackground(new Color(164, 102, 165));
+			btn.setForeground(Color.WHITE);
+			btn.addActionListener(e -> filterRooms(label));
+			filterPanel.add(btn);
+			x += 130;
+		}
 
-        add(mainPanel);
-        setVisible(true);
-    }
+		mainPanel.add(filterPanel);
 
-    private void addLabelAndTextField(JPanel panel, String labelText, int x, int y, JTextField textField, int labelWidth, int fieldWidth) {
-        JLabel label = new JLabel(labelText);
-        label.setBounds(x, y, labelWidth, 20);
-        panel.add(label);
-        
-        textField.setBounds(x + labelWidth, y, fieldWidth, 20);
-        textField.setEditable(false);
-        panel.add(textField);
-    }
+		// Bảng phòng các tầng
+		String[] columnNames = { "Tên Phòng", "Loại phòng", "Sô người ở", "Giá" };
 
-    private void initializeSampleData() {
-        // Tạo dữ liệu phòng mẫu
-        roomMap.put("101", new Room("101", "Phòng Tiêu Chuẩn", "01/01/2023", "10/01/2023", 2, "Phòng view biển", 1000000, 500000));
-        roomMap.put("102", new Room("102", "Phòng Tiêu Chuẩn", "", "", 0, "Phòng view biển", 1000000, 500000));
-        roomMap.put("201", new Room("201", "Phòng Thượng Hạng", "02/01/2023", "12/01/2023", 3, "Phòng có ban công", 1500000, 750000));
-        roomMap.put("301", new Room("301", "Phòng Hạng Sang", "", "", 0, "Đang sửa chữa", 2000000, 1000000));
-        roomMap.put("401", new Room("401", "Phòng Cao Cấp", "", "", 0, "Phòng cao cấp nhất", 3000000, 1500000));
-        
-        // Thêm các phòng khác
-        for (int i = 3; i <= 5; i++) {
-            for (int j = 1; j <= 4; j++) {
-                String roomNum = i + "0" + j;
-                if (!roomMap.containsKey(roomNum)) {
-                    String type = (i % 2 == 0) ? "Phòng Deluxe" : "Phòng Standard";
-                    int price = (i % 2 == 0) ? 1500000 : 1000000;
-                    int deposit = (i % 2 == 0) ? 750000 : 500000;
-                    roomMap.put(roomNum, new Room(roomNum, type, "", "", 0, "", price, deposit));
-                }
-            }
-        }
-    }
+		model = new DefaultTableModel(null, columnNames) {
+			@Override
+			public boolean isCellEditable(int row, int column) {
+				return false;
+			}
+		};
 
-    private void updateCurrentRoomInfo() {
-        txtCurrentRoom.setText(generateRoomName(currentRoom.getRoomNumber()));
-        txtCurrentType.setText(currentRoom.getRoomType());
-        
-        // Đặt ngày đến
-        if (!currentRoom.getCheckInDate().isEmpty()) {
-            try {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                Date date = sdf.parse(currentRoom.getCheckInDate());
-                fromDateChooser.setDate(date);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        
-        // Đặt ngày đi
-        if (!currentRoom.getCheckOutDate().isEmpty()) {
-            try {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                Date date = sdf.parse(currentRoom.getCheckOutDate());
-                toDateChooser.setDate(date);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        
-        txtCurrentGuests.setText(String.valueOf(currentRoom.getGuestCount()));
-        txtCurrentDescription.setText(currentRoom.getDescription());
-        txtCurrentPrice.setText(String.format("%,d VND", currentRoom.getPrice()));
-        txtCurrentDeposit.setText(String.format("%,d VND", currentRoom.getDeposit()));
-    }
+		roomTable = new JTable(model);
+		roomTable.setRowHeight(30);
+		roomTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-    private String generateRoomName(String roomNumber) {
-        // Tạo tên phòng theo quy tắc: T + 4 ký tự cuối của mã phòng
-        if (roomNumber.length() >= 4) {
-            return "T" + roomNumber.substring(roomNumber.length() - 4);
-        }
-        return "T" + roomNumber;
-    }
+		JScrollPane scrollPane = new JScrollPane(roomTable);
+		scrollPane.setBounds(50, 250, 850, 150);
+		mainPanel.add(scrollPane);
 
-    private void updateNewRoomInfo() {
-        txtNewRoom.setText(generateRoomName(selectedRoom.getRoomNumber()));
-        txtNewType.setText(selectedRoom.getRoomType());
-        txtNewPrice.setText(String.format("%,d VND", selectedRoom.getPrice()));
-        txtNewDeposit.setText(String.format("%,d VND", selectedRoom.getDeposit()));
-        
-        // Tính phụ thu
-        int additionalFee = selectedRoom.getPrice() - currentRoom.getPrice();
-        txtAdditionalFee.setText(String.format("%,d VND", additionalFee));
-    }
+		// Panel thông tin phòng mới
+		JPanel newRoomPanel = new JPanel(null);
+		newRoomPanel.setBounds(50, 410, 850, 100);
+		newRoomPanel.setBorder(new LineBorder(Color.GRAY));
+		newRoomPanel.setBackground(Color.WHITE);
 
-    private void clearNewRoomInfo() {
-        txtNewRoom.setText("");
-        txtNewType.setText("");
-        txtNewPrice.setText("");
-        txtNewDeposit.setText("");
-        txtAdditionalFee.setText("");
-    }
-    
-    // Thay thế hàm filterRooms cũ bằng hàm mới sau:
-    private void filterRooms(String filterType) {
-        String selectedType = (String) roomTypeComboBox.getSelectedItem();
-        DefaultTableModel model = (DefaultTableModel) roomTable.getModel();
-        model.setRowCount(0); // Xóa dữ liệu cũ
+		JLabel lblNewInfo = new JLabel("Thông tin phòng mới");
+		lblNewInfo.setBounds(10, 5, 200, 20);
+		lblNewInfo.setFont(new Font("Arial", Font.BOLD, 14));
+		newRoomPanel.add(lblNewInfo);
 
-        java.util.List<Room> filteredRooms = new java.util.ArrayList<>();
-        
-        for (Room room : roomMap.values()) {
-            boolean match = false;
+		addLabelAndTextField(newRoomPanel, "Tên phòng:", 10, 30, txtNewRoom = new JTextField(), 100, 150);
+		addLabelAndTextField(newRoomPanel, "Loại phòng:", 10, 60, txtNewType = new JTextField(), 100, 150);
 
-            if (filterType.equals("Phòng trống")) {
-                match = room.getCheckInDate().isEmpty() && room.getCheckOutDate().isEmpty();
-            } else if (filterType.equals("Nâng phòng")) {
-                match = room.getPrice() > currentRoom.getPrice();
-            } else if (filterType.equals("Hạ phòng")) {
-                match = room.getPrice() < currentRoom.getPrice();
-            } else if (filterType.equals("Chuyển phòng")) {
-                match = room.getRoomType().equals(currentRoom.getRoomType()) &&
-                        !room.getRoomNumber().equals(currentRoom.getRoomNumber());
-            }
+		addLabelAndTextField(newRoomPanel, "Giá phòng:", 180, 30, txtNewPrice = new JTextField(), 100, 150);
+		addLabelAndTextField(newRoomPanel, "Tiền cọc:", 180, 60, txtNewDeposit = new JTextField(), 100, 150);
 
-            // Nếu đã chọn loại phòng khác "Tất cả", kiểm tra thêm điều kiện loại
-            if (match && !selectedType.equals("Tất cả")) {
-                match = room.getRoomType().equals(selectedType);
-            }
+		addLabelAndTextField(newRoomPanel, "Tiền phụ thu:", 550, 45, txtAdditionalFee = new JTextField(), 100, 150);
 
-            if (match) {
-                filteredRooms.add(room);
-            }
-        }
+		mainPanel.add(newRoomPanel);
 
-        // Chia các phòng vào 4 cột (theo tầng giả định là số đầu của mã phòng)
-        int rowsNeeded = (int) Math.ceil(filteredRooms.size() / 4.0);
-        for (int i = 0; i < rowsNeeded; i++) {
-            Object[] row = new Object[4];
-            for (int j = 0; j < 4; j++) {
-                int index = i * 4 + j;
-                if (index < filteredRooms.size()) {
-                    Room room = filteredRooms.get(index);
-                    String status = room.getCheckInDate().isEmpty() ? "Trống" : "Đã đặt";
-                    row[j] = room.getRoomNumber() + " (" + status + ")";
-                } else {
-                    row[j] = "";
-                }
-            }
-            model.addRow(row);
-        }
+		// Nút Đổi phòng và Hủy
+		JButton btnDoiPhong = new JButton("Đổi phòng");
+		btnDoiPhong.setBounds(250, 520, 120, 40);
+		btnDoiPhong.setBackground(new Color(164, 102, 165));
+		btnDoiPhong.setForeground(Color.WHITE);
 
-        if (filteredRooms.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Không có phòng phù hợp!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-        }
-    }
+		btnDoiPhong.addActionListener(e -> {
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new DoiPhong());
-    }
+		});
+		mainPanel.add(btnDoiPhong);
 
-    class Room {
-        private String roomNumber;
-        private String roomType;
-        private String checkInDate;
-        private String checkOutDate;
-        private int guestCount;
-        private String description;
-        private int price;
-        private int deposit;
+		JButton btnHuy = new JButton("Hủy");
+		btnHuy.setBounds(550, 520, 120, 40);
+		btnHuy.setBackground(Color.RED);
+		btnHuy.setForeground(Color.WHITE);
 
-        public Room(String roomNumber, String roomType, String checkInDate, String checkOutDate, 
-                   int guestCount, String description, int price, int deposit) {
-            this.roomNumber = roomNumber;
-            this.roomType = roomType;
-            this.checkInDate = checkInDate;
-            this.checkOutDate = checkOutDate;
-            this.guestCount = guestCount;
-            this.description = description;
-            this.price = price;
-            this.deposit = deposit;
-        }
+		btnHuy.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				int confirm = JOptionPane.showConfirmDialog(DoiPhong.this, "Bạn có chắc chắn muốn thoát?",
+						"Xác nhận thoát", JOptionPane.YES_NO_OPTION);
 
-        public String getRoomNumber() { return roomNumber; }
-        public String getRoomType() { return roomType; }
-        public String getCheckInDate() { return checkInDate; }
-        public String getCheckOutDate() { return checkOutDate; }
-        public int getGuestCount() { return guestCount; }
-        public String getDescription() { return description; }
-        public int getPrice() { return price; }
-        public int getDeposit() { return deposit; }
-    }
+				if (confirm == JOptionPane.YES_OPTION) {
+					dispose(); // Đóng cửa sổ hiện tại nếu người dùng chọn "Có"
+				}
+			}
+		});
+
+		cbCurrentRoom.addActionListener(e -> {
+			int index = cbCurrentRoom.getSelectedIndex();
+			if (index >= 0 && index < dsPhong.size()) {
+				displayRoomInfo(dsPhong.get(index));
+			}
+		});
+
+		mainPanel.add(btnHuy);
+		loadData();
+
+		// Thiết lập phòng hiện tại ban đầu
+		updateCurrentRoomInfo(phieuDatPhong);
+
+		add(mainPanel);
+		setVisible(true);
+
+//-------------------------------------Listenner--------------------------
+
+		roomTable.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				int selectedRow = roomTable.getSelectedRow();
+				if (selectedRow >= 0) {
+					String tenPhong = (String) roomTable.getValueAt(selectedRow, 0);
+					Phong phong = null;
+					for (Phong p : phongTrong) {
+						if (p.getTenPhong().equals(tenPhong)) {
+							phong = p;
+							break;
+						}
+					}
+
+					if (phong != null) {
+						txtNewRoom.setText(phong.getTenPhong());
+						txtNewType.setText(phong.getLoaiPhong().getTenLoaiPhong());
+						txtNewPrice.setText(String.format("%,.0fđ", phong.getLoaiPhong().getGiaPhong()));
+
+						// Tính tiền cọc mới (có thể giữ nguyên hoặc tính lại)
+						int currentRoomIndex = cbCurrentRoom.getSelectedIndex();
+						if (currentRoomIndex >= 0 && currentRoomIndex < dsPhong.size()) {
+							ChiTietPhieuDatPhong currentCTDP = dsPhong.get(currentRoomIndex);
+							txtNewDeposit.setText(String.format("%,.0fđ", currentCTDP.getTienDatCoc()));
+						}
+
+						// Tính phụ thu (nếu có)
+						double phuThu = 0;
+						if(phong.getLoaiPhong().getGiaPhong() < dsPhong.get(currentRoomIndex).getPhong().getLoaiPhong().getGiaPhong()) {
+							phuThu = dsPhong.get(currentRoomIndex).getPhong().getLoaiPhong().getGiaPhong()/2;
+						}
+						txtAdditionalFee.setText(String.format("%,.0fđ", phuThu));
+					}
+				}
+			}
+		});
+
+		btnDoiPhong.addActionListener(e -> {
+			int currentIndex = cbCurrentRoom.getSelectedIndex();
+			int newRoomIndex = roomTable.getSelectedRow();
+
+			if (newRoomIndex < 0) {
+				JOptionPane.showMessageDialog(this, "Vui lòng chọn phòng phòng mới từ bảng!");
+				return;
+			}
+
+			ChiTietPhieuDatPhong currentCTDP = dsPhong.get(currentIndex);
+			Phong newRoom = phongTrong.get(newRoomIndex);
+
+			LocalDateTime now = LocalDateTime.now();
+			LocalDateTime ngayDiHienTai = currentCTDP.getNgayDi();
+
+			int confirm = JOptionPane.showConfirmDialog(this,
+					"Bạn có chắc chắn muốn đổi sang phòng \"" + newRoom.getTenPhong() + "\"?", "Xác nhận đổi phòng",
+					JOptionPane.YES_NO_OPTION);
+
+			if (confirm == JOptionPane.YES_OPTION) {
+				try {
+					// 1. Cập nhật chi tiết hiện tại: Set ngày đi là hiện tại
+					if (now.getHour() < 4) {
+						currentCTDP.setNgayDi(now.minusDays(1).withHour(23).withMinute(59));
+					}
+					currentCTDP.setNgayDi(now);
+					boolean updated = new DAO_ChiTietPhieuDatPhong().capNhatChiTietPhieuDatPhong(currentCTDP);
+
+					if (!updated) {
+						JOptionPane.showMessageDialog(this, "Không thể cập nhật ngày đi của phòng cũ.");
+						return;
+					}
+
+					// 2. Tạo chi tiết phiếu mới
+					ChiTietPhieuDatPhong ctdpMoi = new ChiTietPhieuDatPhong();
+					ctdpMoi.setMoTa(currentCTDP.getMoTa());
+					ctdpMoi.setPhieuDatPhong(currentCTDP.getPhieuDatPhong());
+					ctdpMoi.setPhong(newRoom);
+					ctdpMoi.setNgayDen(now);
+					ctdpMoi.setNgayDi(ngayDiHienTai);
+					ctdpMoi.setTienDatCoc(0);
+					ctdpMoi.setPhieuDatPhong(phieuDatPhong);
+
+					boolean inserted = new DAO_ChiTietPhieuDatPhong().themChiTietPhieuDatPhong2(ctdpMoi);
+
+					// 3. thêm phụ thu nếu có
+					if (ctdpMoi.getPhong().getLoaiPhong().getGiaPhong() < currentCTDP.getPhong().getLoaiPhong()
+							.getGiaPhong()) {
+						HoaDon hd = new DAO_HoaDon()
+								.getHoaDonTheoMaPhieuDatPhong(currentCTDP.getPhieuDatPhong().getMaPhieuDatPhong());
+						PhuThu pt = new PhuThu();
+						pt.setMaPhuThu(new DAO_PhuThu().generateMaPhuThu()) ;
+						pt.setHoaDon(hd);
+						pt.setTenPhuThu("Phụ thu hạ hạng phòng");
+						pt.setTienPhuThu(currentCTDP.getPhong().getLoaiPhong().getGiaPhong()/2);
+						boolean themPhuThu = new DAO_PhuThu().insertPhuThu(pt);
+						if(!themPhuThu) {
+							JOptionPane.showMessageDialog(this, "Thêm phụ thu thất bại!");
+							return ;
+						}
+					}
+
+					if (inserted) {
+						JOptionPane.showMessageDialog(this, "Đổi phòng thành công!");
+						this.dispose();
+					} else {
+						JOptionPane.showMessageDialog(this, "Không thể tạo chi tiết phiếu mới.");
+					}
+
+				} catch (Exception ex) {
+					ex.printStackTrace();
+					JOptionPane.showMessageDialog(this, "Lỗi khi đổi phòng: " + ex.getMessage());
+				}
+			}
+		});
+	}
+
+	private void addLabelAndTextField(JPanel panel, String labelText, int x, int y, JTextField textField,
+			int labelWidth, int fieldWidth) {
+		JLabel label = new JLabel(labelText);
+		label.setBounds(x, y, labelWidth, 20);
+		panel.add(label);
+
+		textField.setBounds(x + labelWidth, y, fieldWidth, 20);
+		textField.setEditable(false);
+		panel.add(textField);
+	}
+
+	// Thêm hàm mới để thêm combobox
+	private void addLabelAndComboBox(JPanel panel, String labelText, int x, int y, JComboBox<String> comboBox,
+			int labelWidth, int fieldWidth) {
+		JLabel label = new JLabel(labelText);
+		label.setBounds(x, y, labelWidth, 20);
+		panel.add(label);
+
+		comboBox.setBounds(x + labelWidth, y, fieldWidth, 20);
+		panel.add(comboBox);
+	}
+
+	private void loadData() {
+		model.setRowCount(0);
+		// allPhongTrongData.clear();
+		try {
+			phongTrong = new DAO_Phong().getPhongTrong(ngayDen_time, ngayTra_time);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		;
+		if (phongTrong != null && phongTrong.size() > 0) {
+			for (Phong phong : phongTrong) {
+				Double giaPhong = phong.getLoaiPhong().getGiaPhong();
+				String giaPhongStr = (giaPhong != null) ? String.format("%,.0fđ", giaPhong) : "N/A";
+				Object[] row = new Object[] { phong.getTenPhong(), phong.getLoaiPhong().getTenLoaiPhong(),
+						phong.getLoaiPhong().getSoNguoiO(), giaPhongStr };
+				// allPhongTrongData.add(row);
+				model.addRow(row);
+			}
+		}
+	}
+
+	private void updateCurrentRoomInfo(PhieuDatPhong phieuDatPhong) {
+		try {
+			dsPhong = new DAO_ChiTietPhieuDatPhong().getChiTietTheoPhieuDatPhong(phieuDatPhong.getMaPhieuDatPhong());
+			cbCurrentRoom.removeAllItems();
+			if (dsPhong != null) {
+				for (ChiTietPhieuDatPhong ct : dsPhong) {
+					cbCurrentRoom.addItem(ct.getPhong().getTenPhong());
+				}
+				if (!dsPhong.isEmpty()) {
+					displayRoomInfo(dsPhong.getFirst());
+				}
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+
+	private void displayRoomInfo(ChiTietPhieuDatPhong ctdp) {
+		if (ctdp == null || ctdp.getPhong() == null || ctdp.getPhong().getLoaiPhong() == null) {
+			return;
+		}
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+		// Ngày đến và ngày đi
+		if (ctdp.getNgayDen() != null) {
+			txtNgayDen.setText(ctdp.getNgayDen().format(formatter));
+		} else {
+			txtNgayDen.setText("");
+		}
+
+		if (ctdp.getNgayDi() != null) {
+			txtNgayDi.setText(ctdp.getNgayDi().format(formatter));
+		} else {
+			txtNgayDi.setText("");
+		}
+
+		// Loại phòng
+		txtLoaiPhong.setText(ctdp.getPhong().getLoaiPhong().getTenLoaiPhong());
+
+		// Giá phòng
+		Double gia = ctdp.getPhong().getLoaiPhong().getGiaPhong();
+		String giaFormatted = (gia != null) ? String.format("%,.0fđ", gia) : "N/A";
+		txtGiaPhong.setText(giaFormatted);
+
+		// Số người
+		txtSoNguoi.setText(String.valueOf(ctdp.getPhong().getLoaiPhong().getSoNguoiO()));
+
+		// Tiền cọc
+		Double tienCoc = ctdp.getTienDatCoc();
+		txtTienCoc.setText(tienCoc != null ? String.format("%,.0fđ", tienCoc) : "");
+
+		// Mô tảm
+		txtMoTa.setText(!ctdp.getMoTa().isBlank() ? ctdp.getMoTa() : "");
+	}
+
+	// Thay thế hàm filterRooms cũ bằng hàm mới sau:
+	private void filterRooms(String filterType) {
+		try {
+			List<Phong> filteredRooms = new ArrayList<>();
+
+			// Lấy loại phòng đang chọn từ combobox
+			String selectedType = (String) roomTypeComboBox.getSelectedItem();
+			if ("Tất cả".equals(selectedType)) {
+				filteredRooms = new DAO_Phong().getPhongTrong(ngayDen_time, ngayTra_time);
+			} else {
+				filteredRooms = new DAO_Phong().getPhongTrongTheoLoai(selectedType, ngayDen_time, ngayTra_time);
+			}
+
+			// Áp dụng bộ lọc bổ sung
+			if ("Nâng phòng".equals(filterType)) {
+				if (dsPhong != null && !dsPhong.isEmpty()) {
+					double currentPrice = dsPhong.get(0).getPhong().getLoaiPhong().getGiaPhong();
+					filteredRooms.removeIf(p -> p.getLoaiPhong().getGiaPhong() <= currentPrice);
+				}
+			} else if ("Hạ phòng".equals(filterType)) {
+				if (dsPhong != null && !dsPhong.isEmpty()) {
+					double currentPrice = dsPhong.get(0).getPhong().getLoaiPhong().getGiaPhong();
+					filteredRooms.removeIf(p -> p.getLoaiPhong().getGiaPhong() >= currentPrice);
+				}
+			} else if("Chuyển phòng".equals(filterType)) {
+				if (dsPhong != null && !dsPhong.isEmpty()) {
+					double currentPrice = dsPhong.get(0).getPhong().getLoaiPhong().getGiaPhong();
+					filteredRooms.removeIf(p -> (p.getLoaiPhong().getGiaPhong() != currentPrice));
+				}
+			}
+
+			// Cập nhật bảng
+			model.setRowCount(0);
+			for (Phong phong : filteredRooms) {
+				Double giaPhong = phong.getLoaiPhong().getGiaPhong();
+				String giaPhongStr = (giaPhong != null) ? String.format("%,.0fđ", giaPhong) : "N/A";
+				model.addRow(new Object[] { phong.getTenPhong(), phong.getLoaiPhong().getTenLoaiPhong(),
+						phong.getLoaiPhong().getSoNguoiO(), giaPhongStr });
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog(this, "Lỗi khi lọc phòng: " + e.getMessage(), "Lỗi",
+					JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
+	public static void main(String[] args) {
+
+		SwingUtilities.invokeLater(() -> {
+			PhieuDatPhong pdp = null;
+			try {
+				pdp = new DAO_PhieuDatPhong().timPhieuDatPhongTheoMa("SP100016");
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			new DoiPhong(pdp, "26/05/2025 00:00", "27/05/2025 00:00");
+		});
+	}
+
 }

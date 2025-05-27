@@ -7,22 +7,16 @@ public class ChiTietDichVu {
 	private DichVu dichVu;
 	private int soLuong;
 	private ChiTietPhieuDatPhong chiTietPhieuDatPhong;
-	private LocalDateTime ngayHetHan;
-	private HoaDon hoaDon;
+	private LocalDateTime ngayDat;
+	private Phong phong;
 
 	public ChiTietDichVu(DichVu dichVu, int soLuong, ChiTietPhieuDatPhong chiTietPhieuDatPhong,
-			LocalDateTime ngayHetHan, HoaDon hoaDon) {
+			LocalDateTime ngayDat, Phong phong) {
 		setDichVu(dichVu);
 		setSoLuong(soLuong);
 		setChiTietPhieuDatPhong(chiTietPhieuDatPhong);
-		setNgayHetHan(ngayHetHan);
-		setHoaDon(hoaDon);
-	}
-
-	public ChiTietDichVu(DichVu dichVu, ChiTietPhieuDatPhong chiTietPhieuDatPhong, HoaDon hoaDon) {
-		setDichVu(dichVu);
-		setChiTietPhieuDatPhong(chiTietPhieuDatPhong);
-		setHoaDon(hoaDon);
+		setNgayDat(ngayDat);
+		setPhong(phong);
 	}
 
 	public ChiTietDichVu() {
@@ -62,32 +56,28 @@ public class ChiTietDichVu {
 	    this.chiTietPhieuDatPhong = chiTietPhieuDatPhong;
 	}
 
-	public LocalDateTime getNgayHetHan() {
-		return ngayHetHan;
+	public LocalDateTime getNgayDat() {
+		return ngayDat;
 	}
 
-	public void setNgayHetHan(LocalDateTime ngay) {
-	    if (ngay == null || ngay.isBefore(LocalDateTime.now())) {
-	        throw new IllegalArgumentException("Ngày hết hạn nhỏ hơn ngày hiện tại");
+	public void setNgayDat(LocalDateTime ngay) {
+	    this.ngayDat = ngay;
+	}
+
+	public Phong getPhong() {
+		return phong;
+	}
+
+	public void setPhong(Phong phong) {
+	    if (phong == null) {
+	        throw new IllegalArgumentException("Phòng không tồn tại");
 	    }
-	    this.ngayHetHan = ngay;
-	}
-
-	public HoaDon getHoaDon() {
-		return hoaDon;
-	}
-
-	public void setHoaDon(HoaDon hoaDon) {
-	    if (hoaDon == null) {
-	        throw new IllegalArgumentException("Hóa đơn không tồn tại");
-	    }
-	    this.hoaDon = hoaDon;
+	    this.phong = phong;
 	}
 
 	@Override
 	public String toString() {
 		return "ChiTietDichVu [dichVu=" + dichVu + ", soLuong=" + soLuong + ", chiTietPhieuDatPhong="
-				+ chiTietPhieuDatPhong + ", ngayHetHan=" + ngayHetHan + ", hoaDon=" + hoaDon + "]";
+				+ chiTietPhieuDatPhong + ", ngayDat=" + ngayDat + ", phong=" + phong + "]";
 	}
-
 }

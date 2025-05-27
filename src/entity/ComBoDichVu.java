@@ -1,70 +1,83 @@
 package entity;
 
+import java.util.Objects;
+
 public class ComBoDichVu {
 
-	private String maComBo;
-	private String tenComBo;
-	private String trangThai;
-	private String moTa;
+    private String maComBo;
+    private String tenComBo;
+    private boolean trangThai;
+    private String moTa;
+    private double giaTien;
 
-	public ComBoDichVu(String maComBo, String tenComBo, String trangThai, String moTa) {
-		super();
-		setMaComBo(maComBo);
-		setTenComBo(tenComBo);
-		setTrangThai(trangThai);
-		setMoTa(moTa);
-	}
+    public void setMaComBo(String maComBo) {
+        if (maComBo != null && !maComBo.matches("CB\\d{6}")) {
+            throw new IllegalArgumentException("Mã combo không hợp lệ. Định dạng đúng: CB + 6 chữ số (VD: CB000123)");
+        }
+        this.maComBo = maComBo;
+    }
 
-	public ComBoDichVu(String maComBo) {
-		setMaComBo(maComBo);
-	}
+    public String getMaComBo() {
+        return maComBo;
+    }
 
-	public ComBoDichVu() {
-		super();
-	}
+    public String getTenComBo() {
+        return tenComBo;
+    }
 
-	public String getMaComBo() {
-		return maComBo;
-	}
+    public void setTenComBo(String tenComBo) {
+        if (tenComBo == null || tenComBo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Tên combo không được trống");
+        }
+        if (tenComBo.length() > 100) {
+            throw new IllegalArgumentException("Tên combo không được vượt quá 100 ký tự");
+        }
+        this.tenComBo = tenComBo;
+    }
 
-	public void setMaComBo(String maComBo) {
-		if (maComBo == null || !maComBo.matches("^CB\\d{6}$")) {
-			throw new IllegalArgumentException("Mã combo phải có định dạng 'CB' + 6 chữ số, ví dụ: CB000123");
-		}
-		this.maComBo = maComBo;
-	}
+    public boolean getTrangThai() {
+        return trangThai;
+    }
 
-	public String getTenComBo() {
-		return tenComBo;
-	}
+    public void setTrangThai(boolean trangThai) {
+        this.trangThai = trangThai;
+    }
 
-	public void setTenComBo(String tenComBo) {
-		if (tenComBo == null || tenComBo.trim().isEmpty()) {
-			throw new IllegalArgumentException("Tên combo không được để trống");
-		}
-		this.tenComBo = tenComBo;
-	}
+    public String getMoTa() {
+        return moTa;
+    }
 
-	public String getTrangThai() {
-		return trangThai;
-	}
+    public void setMoTa(String moTa) {
+        if (moTa == null || moTa.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mô tả không được rỗng");
+        }
+        this.moTa = moTa;
+    }
 
-	public void setTrangThai(String trangThai) {
-		this.trangThai = trangThai;
-	}
+    public double getGiaTien() {
+        return giaTien;
+    }
 
-	public String getMoTa() {
-		return moTa;
-	}
+    public void setGiaTien(double giaTien) {
+        this.giaTien = giaTien;
+    }
 
-	public void setMoTa(String moTa) {
-		this.moTa = moTa;
-	}
+    public ComBoDichVu(String maComBo, String tenComBo, boolean trangThai, String moTa, double giaTien) {
+        setMaComBo(maComBo);
+        setTenComBo(tenComBo);
+        setTrangThai(trangThai);
+        setMoTa(moTa);
+        setGiaTien(giaTien);
+    }
 
-	@Override
-	public String toString() {
-		return "ComBoDichVu [maComBo=" + maComBo + ", tenComBo=" + tenComBo + ", trangThai=" + trangThai + ", moTa="
-				+ moTa + "]";
-	}
+    public ComBoDichVu() {
+        super();
+    }
 
+
+    @Override
+    public String toString() {
+        return "ComBoDichVu [maComBo=" + maComBo + ", tenComBo=" + tenComBo + ", trangThai=" + trangThai + ", moTa="
+                + moTa + ", giaTien=" + giaTien + "]";
+    }
 }

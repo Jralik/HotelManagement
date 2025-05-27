@@ -5,29 +5,20 @@ public class KhuyenMai {
     private double giamGia;
     private String trangThai;
     private String tenKhuyenMai;
+    private String moTa;
     
-    // Biến static để tự động tăng mã khuyến mãi
-    private static int counter = 1;
+    public KhuyenMai(String maKhuyenMai, double giamGia, String trangThai, String tenKhuyenMai) {
+        this.maKhuyenMai = maKhuyenMai;
+        this.giamGia = giamGia;
+        this.trangThai = trangThai;
+        this.tenKhuyenMai = tenKhuyenMai;
+    }
     
-    // Constructor mặc định
+    public KhuyenMai(String maKhuyenMai) {
+        this.maKhuyenMai = maKhuyenMai;
+    }
+    
     public KhuyenMai() {
-        this.maKhuyenMai = generateMaKhuyenMai();
-        this.trangThai = "0";
-        this.giamGia = 0;
-    }
-    
-    // Constructor đầy đủ
-    public KhuyenMai(String tenKhuyenMai, String trangThai, double giamGia) {
-        this.maKhuyenMai = generateMaKhuyenMai();
-        setTenKhuyenMai(tenKhuyenMai);
-        setTrangThai(trangThai);
-        setGiamGia(giamGia);
-    }
-    
-    // Phương thức tự động tạo mã khuyến mãi
-    private String generateMaKhuyenMai() {
-        String ma = String.format("KM%06d", counter++);
-        return ma;
     }
     
     // Getter và Setter
@@ -36,8 +27,6 @@ public class KhuyenMai {
     }
     
     public void setMaKhuyenMai(String maKhuyenMai) {
-        // Không cho phép set thủ công, chỉ tự động tạo
-        // throw new UnsupportedOperationException("Không được phép set mã khuyến mãi thủ công");
         this.maKhuyenMai = maKhuyenMai;
     }
     
@@ -46,20 +35,14 @@ public class KhuyenMai {
     }
     
     public void setGiamGia(double giamGia) {
-        if (giamGia < 0 || giamGia > 100) {
-            throw new IllegalArgumentException("Giá trị giảm giá phải nằm trong khoảng 0-100%");
-        }
         this.giamGia = giamGia;
     }
     
     public String getTrangThai() {
-        return trangThai;
+        return this.trangThai;
     }
     
     public void setTrangThai(String trangThai) {
-        if (!trangThai.equals("0") && !trangThai.equals("1")) {
-            throw new IllegalArgumentException("Trạng thái phải là 0 hoặc 1");
-        }
         this.trangThai = trangThai;
     }
     
@@ -68,24 +51,20 @@ public class KhuyenMai {
     }
     
     public void setTenKhuyenMai(String tenKhuyenMai) {
-        if (tenKhuyenMai == null || tenKhuyenMai.trim().isEmpty()) {
-            throw new IllegalArgumentException("Tên khuyến mãi không được để trống");
-        }
-        if (tenKhuyenMai.length() > 100) {
-            throw new IllegalArgumentException("Tên khuyến mãi không được vượt quá 100 ký tự");
-        }
         this.tenKhuyenMai = tenKhuyenMai;
+    }
+    
+    public String getMoTa() {
+        return this.moTa;
+    }
+    
+    public void setMoTa(String moTa) {
+        this.moTa = moTa;
     }
     
     @Override
     public String toString() {
-        String trangThaiStr = trangThai.equals("1") ? "Đang diễn ra" : "Ngừng khuyến mãi";
-        return String.format("Mã khuyến mãi: %s - Tên khuyến mãi: %s - Trạng thái: %s - Giảm giá: %.1f%%", 
-                            maKhuyenMai, tenKhuyenMai, trangThaiStr, giamGia);
-    }
-    
-    // Reset counter (nếu cần)
-    public static void resetCounter() {
-        counter = 1;
+        return "KhuyenMai [maKhuyenMai=" + maKhuyenMai + ", tenKhuyenMai=" + tenKhuyenMai 
+                + ", giamGia=" + giamGia + "%, trangThai=" + trangThai + ", moTa=" + moTa + "]";
     }
 }

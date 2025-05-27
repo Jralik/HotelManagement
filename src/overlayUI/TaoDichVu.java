@@ -1,12 +1,22 @@
 package overlayUI;
 
 import javax.swing.*;
+
+import connectDB.ConnectDB;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
 import javax.imageio.ImageIO;
+import dao.*;
+import entity.DichVu;
+import overlayUI.*;
 
 public class TaoDichVu extends JFrame {
 
@@ -14,16 +24,21 @@ public class TaoDichVu extends JFrame {
     private JTextArea moTaTextArea;
     private JButton taoButton, dongButton;
     private JLabel imageLabel;
-    private JComboBox<String> comboBoxCombo;
 
     public TaoDichVu() {
-        setTitle("Tạo Dịch Vụ");
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(400, 650);
+        setTitle("");
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(400, 550);
+        setLocationRelativeTo(null);
         setLayout(null);
         setResizable(false);
-        setUndecorated(true); // Loại bỏ thanh tiêu đề
         setVisible(true);
+        try {
+    	    ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+    	    setIconImage(icon.getImage());
+    	} catch (Exception e) {
+    	    e.printStackTrace();
+    	}
 
         // Màu nền
         Color backgroundColor = new Color(240, 240, 240);
@@ -39,7 +54,7 @@ public class TaoDichVu extends JFrame {
             add(imageLabel);
         } catch (IOException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Không thể tải hình ảnh logo", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Không thể tải hình ảnh logo", "", JOptionPane.ERROR_MESSAGE);
         }
 
         // Label tiêu đề
@@ -76,7 +91,7 @@ public class TaoDichVu extends JFrame {
         add(giaDichVuTextField);
 
         // Mô Tả
-        JLabel moTaLabel = new JLabel("Mô Tả (bắt buộc):");
+        JLabel moTaLabel = new JLabel("Mô Tả:");
         moTaLabel.setBounds(20, 310, 350, 20);
         add(moTaLabel);
         moTaTextArea = new JTextArea();
@@ -86,20 +101,10 @@ public class TaoDichVu extends JFrame {
         moTaScrollPane.setBounds(20, 330, 350, 80);
         add(moTaScrollPane);
 
-        // Combo Dịch Vụ
-        JLabel comboLabel = new JLabel("Combo Dịch Vụ (nếu có):");
-        comboLabel.setBounds(20, 420, 350, 20);
-        add(comboLabel);
-        
-        // Giả lập danh sách combo dịch vụ
-        String[] comboOptions = {"Không có", "Combo 1 - Giảm 10%", "Combo 2 - Giảm 20%", "Combo 3 - Giảm 30%"};
-        comboBoxCombo = new JComboBox<>(comboOptions);
-        comboBoxCombo.setBounds(20, 440, 350, 25);
-        add(comboBoxCombo);
 
         // Button Tạo
         taoButton = new JButton("Tạo Dịch Vụ");
-        taoButton.setBounds(50, 490, 140, 40);
+        taoButton.setBounds(50, 440, 140, 40);
         taoButton.setBackground(new Color(50, 205, 50)); // Màu xanh lá
         taoButton.setForeground(Color.WHITE);
         taoButton.setFont(new Font("Arial", Font.BOLD, 14));
@@ -108,7 +113,7 @@ public class TaoDichVu extends JFrame {
 
         // Button Đóng
         dongButton = new JButton("Đóng");
-        dongButton.setBounds(210, 490, 140, 40);
+        dongButton.setBounds(210, 440, 140, 40);
         dongButton.setBackground(new Color(255, 0, 0)); // Màu đỏ
         dongButton.setForeground(Color.WHITE);
         dongButton.setFont(new Font("Arial", Font.BOLD, 14));
@@ -118,75 +123,65 @@ public class TaoDichVu extends JFrame {
         // Xử lý sự kiện
         dongButton.addActionListener(e -> dispose());
 
+     // Button "Tạo Dịch Vụ"
         taoButton.addActionListener(e -> {
             try {
                 String maDV = maDichVuTextField.getText();
                 String tenDV = tenDichVuTextField.getText().trim();
                 String giaDVText = giaDichVuTextField.getText().trim();
                 String moTa = moTaTextArea.getText().trim();
-                String combo = (String) comboBoxCombo.getSelectedItem();
 
-                // Validate dữ liệu
+                // Validate
                 if (tenDV.isEmpty()) {
                     throw new Exception("Tên dịch vụ không được để trống");
                 }
-                
+
                 if (moTa.isEmpty()) {
                     throw new Exception("Mô tả không được để trống");
                 }
-                
+
                 if (giaDVText.isEmpty()) {
                     throw new Exception("Giá dịch vụ không được để trống");
                 }
-                
+
                 double giaDV;
                 try {
                     giaDV = Double.parseDouble(giaDVText);
                     if (giaDV < 0) {
-                        throw new Exception("Giá dịch vụ phải >= 0");
+                        throw new Exception("Giá dịch vụ phải lớn hơn 0");
                     }
                 } catch (NumberFormatException ex) {
                     throw new Exception("Giá dịch vụ phải là số");
                 }
 
-                // Hiển thị thông báo thành công
-                JOptionPane.showMessageDialog(this, 
-                    "Tạo dịch vụ thành công!\n" +
-                    "Mã DV: " + maDV + "\n" +
-                    "Tên DV: " + tenDV + "\n" +
-                    "Giá: " + giaDV + "\n" +
-                    "Mô tả: " + moTa + "\n" +
-                    "Combo: " + combo, 
-                    "Thành công", 
-                    JOptionPane.INFORMATION_MESSAGE);
-                
-                // Reset form và tạo mã mới
-                resetForm();
-                maDichVuTextField.setText(generateMaDichVu());
-                
+
+
+                // Tạo đối tượng DichVu
+                DichVu dv = new DichVu(maDV, tenDV, giaDV, moTa, true);
+
+                // Gọi DAO để thêm vào DB
+                DAO_DichVu dao = new DAO_DichVu();
+                boolean thanhCong = dao.themDichVu(dv);
+
+                if (thanhCong) {
+                    JOptionPane.showMessageDialog(this, "Tạo dịch vụ thành công!", "", JOptionPane.INFORMATION_MESSAGE);
+                    dispose();
+                    maDichVuTextField.setText(generateMaDichVu());
+                } else {
+                    throw new Exception("Tạo dịch vụ thất bại!");
+                }
+
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        setLocationRelativeTo(null);
-        
     }
-
     private String generateMaDichVu() {
-        // Giả lập tạo mã dịch vụ DV + 3 số (trong thực tế nên lấy từ database)
-        int stt = (int)(Math.random() * 900) + 100; // Random từ 100-999
-        return "DV" + stt;
+        DAO_DichVu dao = new DAO_DichVu();
+        int soLuongHienTai = dao.demSoLuongDichVu(); 
+        int stt = soLuongHienTai + 1; 
+        return String.format("DV%03d", stt); 
     }
 
-    private void resetForm() {
-        tenDichVuTextField.setText("");
-        giaDichVuTextField.setText("");
-        moTaTextArea.setText("");
-        comboBoxCombo.setSelectedIndex(0);
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new TaoDichVu());
-    }
 }
