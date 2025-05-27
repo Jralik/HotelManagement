@@ -4,20 +4,38 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
+import dao.DAO_ChiTietPhieuDatPhong;
+import dao.DAO_HoaDonHoanTien;
+import dao.DAO_PhieuDatPhong;
+import entity.ChiTietPhieuDatPhong;
+import entity.HoaDonHoanTien;
+import entity.NhanVien;
+import entity.PhieuDatPhong;
+
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import javax.imageio.ImageIO;
 
-public class HoaDonHoanTien extends JFrame {
+public class HoaDonHoanTien_UI extends JFrame {
 
     private JTable dichVuTable;
     private JButton inButton, dongButton;
     private JLabel imageLabel;
+	private String maHoaDon;
+	private double tienHoanTra;
+	private LocalDateTime ngayLap;
 
-    public HoaDonHoanTien(String maHoaDon, String ngayLap, String nhanVien, 
-                               String khachHang, String tienDatCoc, String tienHoanTra,
-                               Object[][] dichVuData) {
+    public HoaDonHoanTien_UI(NhanVien nhanVien, PhieuDatPhong phieuDatPhong) {
         setTitle("Hóa Đơn Hoàn Tiền");
         // Bỏ nút đóng, phóng to, thu nhỏ trên thanh tiêu đề
         setUndecorated(true); // Tắt toàn bộ thanh tiêu đề hệ thống
@@ -27,6 +45,9 @@ public class HoaDonHoanTien extends JFrame {
         setSize(600, 700);
         setLayout(null);
         setResizable(false); // Ngăn không cho phóng to/thu nhỏ cửa sổ
+        // Cấu hình hiển thị
+        setLocationRelativeTo(null);
+        setVisible(true);
 
         // Màu nền
         Color backgroundColor = new Color(240, 240, 240);
@@ -61,45 +82,65 @@ public class HoaDonHoanTien extends JFrame {
         maHoaDonLabel.setBounds(50, yPos, labelWidth, 20);
         add(maHoaDonLabel);
         
+        maHoaDon = null;
+		try {
+			maHoaDon = new DAO_HoaDonHoanTien().generateMaHDHT(nhanVien.getLoaiNhanVien());
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
         JLabel maHoaDonValue = new JLabel(maHoaDon);
         maHoaDonValue.setBounds(200, yPos, valueWidth, 20);
         maHoaDonValue.setFont(new Font("Arial", Font.PLAIN, 12));
         add(maHoaDonValue);
 
         // Ngày lập
-        yPos += 30;
+        yPos += 20;
         JLabel ngayLapLabel = new JLabel("Ngày lập:");
         ngayLapLabel.setBounds(50, yPos, labelWidth, 20);
         add(ngayLapLabel);
         
-        JLabel ngayLapValue = new JLabel(ngayLap);
+        ngayLap = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        JLabel ngayLapValue = new JLabel(ngayLap.format(formatter));
         ngayLapValue.setBounds(200, yPos, valueWidth, 20);
         ngayLapValue.setFont(new Font("Arial", Font.PLAIN, 12));
         add(ngayLapValue);
 
         // Nhân viên
-        yPos += 30;
+        yPos += 20;
         JLabel nhanVienLabel = new JLabel("Nhân viên:");
         nhanVienLabel.setBounds(50, yPos, labelWidth, 20);
         add(nhanVienLabel);
         
-        JLabel nhanVienValue = new JLabel(nhanVien);
+        JLabel nhanVienValue = new JLabel(nhanVien.getTenNhanVien());
         nhanVienValue.setBounds(200, yPos, valueWidth, 20);
         nhanVienValue.setFont(new Font("Arial", Font.PLAIN, 12));
         add(nhanVienValue);
 
         // Khách hàng
-        yPos += 30;
+        yPos += 20;
         JLabel khachHangLabel = new JLabel("Khách hàng:");
-        khachHangLabel.setBounds(50, yPos, labelWidth, 20);
+        khachHangLabel.setBounds(50, yPos, valueWidth, 20);
         add(khachHangLabel);
         
-        JLabel khachHangValue = new JLabel(khachHang);
+        JLabel khachHangValue = new JLabel(phieuDatPhong.getKhachHang().getTenKhachHang());
         khachHangValue.setBounds(200, yPos, valueWidth, 20);
         khachHangValue.setFont(new Font("Arial", Font.PLAIN, 12));
-        add(khachHangValue);
-
-        // Bảng dịch vụ - Thiết lập màu đen
+        add(khachHangValue);   
+        
+        // tên phòng
+        yPos += 20;
+        JLabel thoiGianLabel = new JLabel("Thời gian ở:");
+        thoiGianLabel.setBounds(50, yPos, labelWidth, 20);
+        add(thoiGianLabel);
+        
+        JLabel thoiGianValue = new JLabel("");
+        thoiGianValue.setBounds(200, yPos, Integer.MAX_VALUE, 20);
+        thoiGianValue.setFont(new Font("Arial", Font.PLAIN, 12));
+        
+        add(thoiGianValue); 
+        
         yPos += 40;
         String[] columnNames = {"STT", "Dịch vụ", "Đơn giá", "Số lượng", "Thành tiền"};
         DefaultTableModel model = new DefaultTableModel(columnNames, 0) {
@@ -108,14 +149,11 @@ public class HoaDonHoanTien extends JFrame {
                 return false;
             }
         };
-
-        for (Object[] row : dichVuData) {
-            model.addRow(row);
-        }
-
+        
         dichVuTable = new JTable(model);
         dichVuTable.setRowHeight(25);
-        
+        dichVuTable.getColumnModel().getColumn(0).setPreferredWidth(10);
+        dichVuTable.getColumnModel().getColumn(1).setPreferredWidth(150);
         // Thiết lập màu đen cho bảng
         dichVuTable.setBackground(Color.BLACK);
         dichVuTable.setForeground(Color.WHITE);
@@ -132,25 +170,72 @@ public class HoaDonHoanTien extends JFrame {
         JScrollPane tableScrollPane = new JScrollPane(dichVuTable);
         tableScrollPane.setBounds(50, yPos, 500, 150);
         add(tableScrollPane);
-
+        
+        // Tính tổng tiền phòng, tiền đặt cọc thêm thông tin vào bảng
+        List<ChiTietPhieuDatPhong> dsPhongSapHuy = null;
+		try {
+			dsPhongSapHuy = new DAO_ChiTietPhieuDatPhong().getChiTietTheoPhieuDatPhong(phieuDatPhong.getMaPhieuDatPhong());
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+        double tongTienDatCoc = 0;
+        for(int i = 0; i < dsPhongSapHuy.size(); i++) {
+        	tongTienDatCoc += dsPhongSapHuy.get(i).getTienDatCoc();
+        	String tenPhong = dsPhongSapHuy.get(i).getPhong().getTenPhong();
+        	String tenLoaiPhong = dsPhongSapHuy.get(i).getPhong().getLoaiPhong().getTenLoaiPhong();
+        	double donGia = dsPhongSapHuy.get(i).getPhong().getLoaiPhong().getGiaPhong();
+			
+        	LocalDate startDate = dsPhongSapHuy.get(i).getNgayDen().toLocalDate();
+			LocalDate endDate = dsPhongSapHuy.get(i).getNgayDi().toLocalDate();
+			long soLuong = ChronoUnit.DAYS.between(startDate, endDate);
+        	
+			double ThanhTien = donGia*soLuong;
+			
+        	Object[] row = {i+1, tenPhong + " (" + tenLoaiPhong + ")", donGia, soLuong, ThanhTien};
+        	model.addRow(row);
+        		
+        	//set thoi gian cho label
+        	DateTimeFormatter thoiGianOFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy");        
+        	thoiGianValue.setText(startDate.format(thoiGianOFormat) + " - " + endDate.format(thoiGianOFormat));
+        }
+        
+        double tongTienPhong = tongTienDatCoc*2;
+        
         // Số tiền đặt cọc
-        yPos += 180;
+        yPos += 170;
         JLabel tienDatCocLabel = new JLabel("Số tiền đặt cọc:");
         tienDatCocLabel.setBounds(50, yPos, labelWidth, 20);
         add(tienDatCocLabel);
         
-        JLabel tienDatCocValue = new JLabel(tienDatCoc);
+        JLabel tienDatCocValue = new JLabel((int)tongTienDatCoc+" VNĐ");
         tienDatCocValue.setBounds(200, yPos, valueWidth, 20);
         tienDatCocValue.setFont(new Font("Arial", Font.PLAIN, 12));
         add(tienDatCocValue);
 
-        // Số tiền hoàn trả
-        yPos += 30;
+        // Tính số ngày chênh lệch giữa ngày hủy và ngày nhận phòng
+        LocalDate ngayDen = dsPhongSapHuy.get(0).getNgayDen().toLocalDate();
+        long soNgayChenhLech = ChronoUnit.DAYS.between(ngayLap.toLocalDate(), ngayDen);
+        tienHoanTra = 0;
+
+        // Tính tiền hoàn trả theo chính sách
+        if (soNgayChenhLech > 7) {
+            // Hủy trước 7 ngày: hoàn 100%
+            tienHoanTra = tongTienDatCoc; // Giả sử soTienDatCoc là số tiền đã đặt cọc
+        } else if (soNgayChenhLech >= 3 && soNgayChenhLech <= 7) {
+            // Hủy trong 3-7 ngày: hoàn 50%
+            tienHoanTra = tongTienDatCoc * 0.5;
+        } else {
+            // Hủy trong vòng 3 ngày: không hoàn tiền
+            tienHoanTra = 0;
+        }
+        
+        yPos += 25;
         JLabel tienHoanTraLabel = new JLabel("Số tiền hoàn trả:");
         tienHoanTraLabel.setBounds(50, yPos, labelWidth, 20);
         add(tienHoanTraLabel);
         
-        JLabel tienHoanTraValue = new JLabel(tienHoanTra);
+        JLabel tienHoanTraValue = new JLabel((int)tienHoanTra+" VNĐ");
         tienHoanTraValue.setBounds(200, yPos, valueWidth, 20);
         tienHoanTraValue.setFont(new Font("Arial", Font.PLAIN, 12));
         add(tienHoanTraValue);
@@ -189,34 +274,39 @@ public class HoaDonHoanTien extends JFrame {
 
         // Xử lý sự kiện cho nút In
         inButton.addActionListener(e -> {
-            JOptionPane.showMessageDialog(HoaDonHoanTien.this, 
-                "Đã gửi yêu cầu in hóa đơn thành công!", 
-                "Thông báo", 
-                JOptionPane.INFORMATION_MESSAGE);
+        	HoaDonHoanTien hoaDonHT = new HoaDonHoanTien(maHoaDon, nhanVien, ngayLap, tienHoanTra, phieuDatPhong);
+        	boolean themHDHT = false;
+        	try {
+				 themHDHT = new DAO_HoaDonHoanTien().themHoaDonHoanTien(hoaDonHT);
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+				return;
+			}if(themHDHT) {
+				phieuDatPhong.setTrangThai("Đã hủy");
+				boolean setTrangThaiPhieu = false;
+				try {
+					setTrangThaiPhieu = new DAO_PhieuDatPhong().capNhatPhieuDatPhong(phieuDatPhong);
+				} catch (SQLException e1) {
+					// TODO Auto-generated catch block
+					JOptionPane.showMessageDialog(HoaDonHoanTien_UI.this, 
+			                "Thay đổi phiếu đặt phòng thành trạng thái \"Đã hủy\" thất bại!", 
+			                "Lỗi", 
+			                JOptionPane.ERROR_MESSAGE);
+					e1.printStackTrace();
+					
+				}
+				JOptionPane.showMessageDialog(HoaDonHoanTien_UI.this, 
+		                "Đã gửi yêu cầu in hóa đơn thành công!", 
+		                "Thông báo", 
+		                JOptionPane.INFORMATION_MESSAGE);
+			}else {
+				JOptionPane.showMessageDialog(HoaDonHoanTien_UI.this, 
+		                "Đã gửi yêu cầu in hóa đơn thất bại!", 
+		                "Lỗi", 
+		                JOptionPane.ERROR_MESSAGE);
+			}
         });
-
-        // Cấu hình hiển thị
-        setLocationRelativeTo(null);
-        setVisible(true);
     }
-
-    public static void main(String[] args) {
-        // Dữ liệu mẫu để test
-        String maHoaDon = "HDHT001";
-        String ngayLap = "12/04/2023";
-        String nhanVien = "Nguyễn Văn A";
-        String khachHang = "Trần Thị B";
-        String tienDatCoc = "5.000.000 VND";
-        String tienHoanTra = "3.500.000 VND";
-        
-        Object[][] dichVuData = {
-            {"1", "Phòng tiêu chuẩn", "1.500.000", "3", "4.500.000"},
-            {"2", "Phòng hạng sang", "3.000.000", "3", "9.000.000"},
-            {"3", "Ăn sáng", "900.000", "6", "600.000"}
-        };
-
-        SwingUtilities.invokeLater(() -> 
-            new HoaDonHoanTien(maHoaDon, ngayLap, nhanVien, khachHang, 
-                                     tienDatCoc, tienHoanTra, dichVuData));
-    }
+    
 }

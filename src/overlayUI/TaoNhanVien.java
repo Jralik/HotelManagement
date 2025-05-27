@@ -1,31 +1,56 @@
 package overlayUI;
 
 import javax.swing.*;
+import javax.swing.text.JTextComponent;
+
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.event.*;
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZoneId;
+import java.util.Date;
 import javax.imageio.ImageIO;
 
-public class TaoNhanVien extends JFrame {
+import com.toedter.calendar.JDateChooser;
 
-    private JTextField tenNhanVienTextField, soDienThoaiTextField, emailTextField, taiKhoanTextField, maNhanVienTextField;
+import dao.DAO_NhanVien;
+import dao.DAO_TaiKhoan;
+import entity.TaiKhoan;
+import gui.QuanLyNhanVien;
+
+public class TaoNhanVien extends JDialog {
+
+    private JTextField tenNhanVienTextField, soDienThoaiTextField, emailTextField, taiKhoanTextField;
+	public static JTextField maNhanVienTextField;
     private JPasswordField matKhauTextField;
-    private JComboBox<String> loaiNhanVienComboBox;
+    public static JComboBox<String> loaiNhanVienComboBox;
     private JCheckBox hienThiMatKhauCheckBox;
     private JButton taoNhanVienButton, dongButton;
     private JLabel imageLabel;
+    private JDateChooser ngayVaoLamDateChooser;
+    public static  String khoiTaoMaNhanVien;
+    private QuanLyNhanVien parentFrame;
 
-    public TaoNhanVien() {
-        setTitle("Thêm Nhân Viên");
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(400, 600);
+    private boolean success;
+
+    public TaoNhanVien(JFrame parentFrame) {
+        super(parentFrame, "", true); // Modal dialog
+
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        setSize(400, 650);
         setLayout(null);
         setResizable(false);
-        setUndecorated(true); // Loại bỏ thanh tiêu đề
+        setLocationRelativeTo(parentFrame);
+        setResizable(false);
+        try {
+    	    ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+    	    setIconImage(icon.getImage());
+    	} catch (Exception e) {
+    	    e.printStackTrace();
+    	}
 
         // Màu nền
         Color backgroundColor = new Color(240, 240, 240);
@@ -41,7 +66,7 @@ public class TaoNhanVien extends JFrame {
             add(imageLabel);
         } catch (IOException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Không thể tải hình ảnh logo", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Không thể tải hình ảnh logo", "", JOptionPane.ERROR_MESSAGE);
         }
 
         // Label tiêu đề
@@ -50,17 +75,16 @@ public class TaoNhanVien extends JFrame {
         titleLabel.setFont(new Font("Arial", Font.BOLD, 16));
         add(titleLabel);
 
-        // Mã Nhân Viên (tự động phát sinh nhưng vẫn hiển thị)
+        // Mã Nhân Viên
         JLabel maNhanVienLabel = new JLabel("Mã Nhân Viên:");
         maNhanVienLabel.setBounds(20, 160, 350, 20);
         add(maNhanVienLabel);
-        
+
         maNhanVienTextField = new JTextField();
         maNhanVienTextField.setBounds(20, 180, 350, 25);
-        maNhanVienTextField.setEditable(false); // Không cho chỉnh sửa
+        maNhanVienTextField.setFocusable(false);
+        maNhanVienTextField.setEditable(false);
         maNhanVienTextField.setBackground(Color.WHITE);
-        // Tạo mã mặc định khi khởi tạo
-        maNhanVienTextField.setText(generateMaNhanVien("QL")); // Mặc định QL
         add(maNhanVienTextField);
 
         // Tên Nhân Viên
@@ -78,62 +102,65 @@ public class TaoNhanVien extends JFrame {
         String[] loaiNhanVienOptions = {"QL", "LT"};
         loaiNhanVienComboBox = new JComboBox<>(loaiNhanVienOptions);
         loaiNhanVienComboBox.setBounds(20, 280, 350, 25);
-        // Khi thay đổi loại nhân viên thì cập nhật lại mã NV
-        loaiNhanVienComboBox.addActionListener(e -> {
-            String loaiNV = (String) loaiNhanVienComboBox.getSelectedItem();
-            maNhanVienTextField.setText(generateMaNhanVien(loaiNV));
-        });
         add(loaiNhanVienComboBox);
+
+        // Ngày vào làm
+        JLabel ngayVaoLamLabel = new JLabel("Ngày vào làm:");
+        ngayVaoLamLabel.setBounds(20, 310, 350, 20);
+        add(ngayVaoLamLabel);
+
+        ngayVaoLamDateChooser = new JDateChooser();
+        ngayVaoLamDateChooser.setBounds(20, 330, 350, 25);
+        ngayVaoLamDateChooser.setDateFormatString("dd/MM/yyyy");
+        ngayVaoLamDateChooser.setDate(new Date());
+        ngayVaoLamDateChooser.setMaxSelectableDate(new Date());
+        add(ngayVaoLamDateChooser);
 
         // Số Điện Thoại
         JLabel soDienThoaiLabel = new JLabel("Số Điện Thoại:");
-        soDienThoaiLabel.setBounds(20, 310, 350, 20);
+        soDienThoaiLabel.setBounds(20, 360, 350, 20);
         add(soDienThoaiLabel);
         soDienThoaiTextField = new JTextField();
-        soDienThoaiTextField.setBounds(20, 330, 350, 25);
+        soDienThoaiTextField.setBounds(20, 380, 350, 25);
         add(soDienThoaiTextField);
 
         // Email
         JLabel emailLabel = new JLabel("Email:");
-        emailLabel.setBounds(20, 360, 350, 20);
+        emailLabel.setBounds(20, 410, 350, 20);
         add(emailLabel);
         emailTextField = new JTextField();
-        emailTextField.setBounds(20, 380, 350, 25);
+        emailTextField.setBounds(20, 430, 350, 25);
         add(emailTextField);
 
         // Tài Khoản
         JLabel taiKhoanLabel = new JLabel("Tài Khoản:");
-        taiKhoanLabel.setBounds(20, 410, 150, 20);
+        taiKhoanLabel.setBounds(20, 460, 150, 20);
         add(taiKhoanLabel);
         taiKhoanTextField = new JTextField();
-        taiKhoanTextField.setBounds(20, 430, 150, 25);
+        taiKhoanTextField.setBounds(20, 480, 150, 25);
         add(taiKhoanTextField);
 
         // Mật Khẩu
         JLabel matKhauLabel = new JLabel("Mật Khẩu:");
-        matKhauLabel.setBounds(220, 410, 150, 20);
+        matKhauLabel.setBounds(220, 460, 150, 20);
         add(matKhauLabel);
         matKhauTextField = new JPasswordField();
-        matKhauTextField.setBounds(220, 430, 150, 25);
+        matKhauTextField.setBounds(220, 480, 150, 25);
         add(matKhauTextField);
 
         // Checkbox Hiển Thị Mật Khẩu
         hienThiMatKhauCheckBox = new JCheckBox("Hiện Thị Mật Khẩu");
-        hienThiMatKhauCheckBox.setBounds(220, 460, 150, 20);
+        hienThiMatKhauCheckBox.setBounds(220, 510, 150, 20);
         hienThiMatKhauCheckBox.setBackground(backgroundColor);
         hienThiMatKhauCheckBox.addActionListener(e -> {
-            if (hienThiMatKhauCheckBox.isSelected()) {
-                matKhauTextField.setEchoChar((char) 0);
-            } else {
-                matKhauTextField.setEchoChar('•');
-            }
+            matKhauTextField.setEchoChar(hienThiMatKhauCheckBox.isSelected() ? (char) 0 : '•');
         });
         add(hienThiMatKhauCheckBox);
 
         // Button Tạo Nhân Viên
         taoNhanVienButton = new JButton("Tạo Nhân Viên");
-        taoNhanVienButton.setBounds(50, 500, 140, 40);
-        taoNhanVienButton.setBackground(new Color(50, 205, 50)); // Màu xanh lá
+        taoNhanVienButton.setBounds(50, 550, 140, 40);
+        taoNhanVienButton.setBackground(new Color(50, 205, 50));
         taoNhanVienButton.setForeground(Color.WHITE);
         taoNhanVienButton.setFont(new Font("Arial", Font.BOLD, 14));
         taoNhanVienButton.setFocusPainted(false);
@@ -141,104 +168,106 @@ public class TaoNhanVien extends JFrame {
 
         // Button Đóng
         dongButton = new JButton("Đóng");
-        dongButton.setBounds(210, 500, 140, 40);
-        dongButton.setBackground(new Color(255, 0, 0)); // Màu đỏ
+        dongButton.setBounds(210, 550, 140, 40);
+        dongButton.setBackground(new Color(255, 0, 0));
         dongButton.setForeground(Color.WHITE);
         dongButton.setFont(new Font("Arial", Font.BOLD, 14));
         dongButton.setFocusPainted(false);
         add(dongButton);
 
-        // Xử lý sự kiện
         dongButton.addActionListener(e -> dispose());
 
-        taoNhanVienButton.addActionListener(e -> {
-            try {
-                // Lấy thông tin từ form
-                String loaiNV = (String) loaiNhanVienComboBox.getSelectedItem();
-                String maNV = maNhanVienTextField.getText();
-                String tenNV = tenNhanVienTextField.getText().trim();
-                String sdt = soDienThoaiTextField.getText().trim();
-                String email = emailTextField.getText().trim();
-                String taiKhoan = taiKhoanTextField.getText().trim();
-                String matKhau = new String(matKhauTextField.getPassword());
-                
-                // Validate dữ liệu
-                if (tenNV.isEmpty()) {
-                    throw new Exception("Tên nhân viên không được để trống");
-                }
-                
-                if (!tenNV.matches("^[A-ZÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ][a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]*(\\s[A-ZÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ][a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]*)*$")) {
-                    throw new Exception("Tên nhân viên phải viết hoa chữ cái đầu mỗi từ");
-                }
-                
-                if (sdt.isEmpty()) {
-                    throw new Exception("Số điện thoại không được để trống");
-                }
-                
-                if (!sdt.matches("^(03|05|07|08|09)\\d{8}$")) {
-                    throw new Exception("Số điện thoại phải bắt đầu bằng 03,05,07,08,09 và có 10 chữ số");
-                }
-                
-                if (email.isEmpty()) {
-                    throw new Exception("Email không được để trống");
-                }
-                
-                if (!email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
-                    throw new Exception("Email không hợp lệ (vd: example@domain.com)");
-                }
-                
-                if (taiKhoan.isEmpty()) {
-                    throw new Exception("Tài khoản không được để trống");
-                }
-                
-                if (matKhau.isEmpty()) {
-                    throw new Exception("Mật khẩu không được để trống");
-                }
-                
-                // Lấy ngày vào làm (hiện tại)
-                String ngayVaoLam = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
-                
-                // Hiển thị thông báo thành công
-                JOptionPane.showMessageDialog(this, 
-                    "Tạo nhân viên thành công!\n" +
-                    "Mã NV: " + maNV + "\n" +
-                    "Tên NV: " + tenNV + "\n" +
-                    "Loại NV: " + loaiNV + "\n" +
-                    "SĐT: " + sdt + "\n" +
-                    "Email: " + email + "\n" +
-                    "Tài khoản: " + taiKhoan + "\n" +
-                    "Ngày vào làm: " + ngayVaoLam, 
-                    "Thành công", 
-                    JOptionPane.INFORMATION_MESSAGE);
-                
-                // Reset form (trừ mã NV và loại NV)
-                tenNhanVienTextField.setText("");
-                soDienThoaiTextField.setText("");
-                emailTextField.setText("");
-                taiKhoanTextField.setText("");
-                matKhauTextField.setText("");
-                hienThiMatKhauCheckBox.setSelected(false);
-                
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+        DAO_NhanVien dao_NhanVien = new DAO_NhanVien();
+		// Gán mã ban đầu
+        dao_NhanVien.capNhatMaNhanVien();
+
+        // Khi thay đổi loại nhân viên, cập nhật lại mã
+        loaiNhanVienComboBox.addItemListener(e -> {
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+            	dao_NhanVien.capNhatMaNhanVien();
             }
         });
 
-        setLocationRelativeTo(null);
-        setVisible(true);
-    }
-    
-    private String generateMaNhanVien(String loaiNV) {
-        // Lấy 2 số cuối năm hiện tại
-        String yearPart = String.valueOf(LocalDateTime.now().getYear()).substring(2);
-        
-        // Số thứ tự (giả lập - trong thực tế nên lấy từ database)
-        int stt = (int)(Math.random() * 90) + 10; // Random từ 10-99
-        
-        return loaiNV + yearPart + stt;
+        taoNhanVienButton.addActionListener(e -> {
+            try {
+                String loaiNV = (String) loaiNhanVienComboBox.getSelectedItem();
+                String tenNV = tenNhanVienTextField.getText().trim();
+                String sdt = soDienThoaiTextField.getText().trim();
+                String email = emailTextField.getText().trim();
+                String tenDangNhap = taiKhoanTextField.getText().trim();
+                String matKhau = new String(matKhauTextField.getPassword()).trim();
+                Date ngayVaoLamDate = ngayVaoLamDateChooser.getDate();
+
+                if (tenNV.isEmpty()) throw new Exception("Tên nhân viên không được để trống");
+                if (!tenNV.matches("([A-ZÀ-ỸĐ][a-zà-ỹđ]+)(\\s[A-ZÀ-ỸĐ][a-zà-ỹđ]+)*"))
+                    throw new Exception("Tên nhân viên phải viết hoa chữ cái đầu mỗi từ");
+
+                if (sdt.isEmpty()) throw new Exception("Số điện thoại không được để trống");
+                if (!sdt.matches("^(03|05|07|08|09)\\d{8}$"))
+                    throw new Exception("Số điện thoại phải bắt đầu bằng 03,05,07,08,09 và có 10 chữ số");
+
+                if (email.isEmpty()) throw new Exception("Email không được để trống");
+                if (!email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$"))
+                    throw new Exception("Email không hợp lệ (vd: example@domain.com)");
+
+                if (tenDangNhap.isEmpty()) throw new Exception("Tài khoản không được để trống");
+                if (matKhau.isEmpty()) throw new Exception("Mật khẩu không được để trống");
+                if (ngayVaoLamDate == null) throw new Exception("Ngày vào làm không được để trống");
+
+                DAO_TaiKhoan daoTaiKhoan = new DAO_TaiKhoan();
+
+                // Kiểm tra trùng tên đăng nhập
+                if (daoTaiKhoan.kiemTraTenDangNhapTonTai(tenDangNhap)) {
+                    JOptionPane.showMessageDialog(null, "Tên tài khoản đã tồn tại. Vui lòng chọn tên khác.", 
+                                                  "", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+
+
+                Instant instant = ngayVaoLamDate.toInstant();
+                ZoneId zoneId = ZoneId.systemDefault();
+                LocalDateTime ngayVaoLam = instant.atZone(zoneId).toLocalDateTime();
+
+                boolean taoTK = daoTaiKhoan.themTaiKhoan(tenDangNhap, matKhau, LocalDateTime.now(), loaiNV);
+                if (!taoTK) throw new Exception("Tạo tài khoản thất bại");
+
+                TaiKhoan taiKhoanVuaTao = daoTaiKhoan.kiemTraDangNhap(tenDangNhap, matKhau);
+
+                DAO_NhanVien daoNhanVien = new DAO_NhanVien();
+                boolean taoNV = daoNhanVien.themNhanVien(tenNV, loaiNV, ngayVaoLam, taiKhoanVuaTao, sdt, email, "Đang làm");
+
+                if (taoNV) {
+                    JOptionPane.showMessageDialog(this, "Tạo nhân viên thành công!");
+                    success = true;
+                    tenNhanVienTextField.setText("");
+                    soDienThoaiTextField.setText("");
+                    emailTextField.setText("");
+                    taiKhoanTextField.setText("");
+                    matKhauTextField.setText("");
+                    hienThiMatKhauCheckBox.setSelected(false);
+                    ngayVaoLamDateChooser.setDate(new Date());
+                    dao_NhanVien.capNhatMaNhanVien(); 
+                } else {
+                    throw new Exception("Tạo nhân viên thất bại");
+                }
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
+        });
+
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new TaoNhanVien());
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public static boolean showDialog(JFrame parent) {
+        TaoNhanVien dialog = new TaoNhanVien(parent);
+        dialog.setVisible(true);
+        return dialog.isSuccess();
     }
 }

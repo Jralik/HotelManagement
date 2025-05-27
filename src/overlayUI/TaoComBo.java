@@ -3,45 +3,56 @@ package overlayUI;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+
+import dao.*;
+import entity.*;
+
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+
 
 public class TaoComBo extends JFrame {
 
-    private JTextField maComboField, giaTienField;
+    private JTextField tenComBo, giaTienField;
     private JTextArea moTaArea;
-    private JComboBox<String> trangThaiBox, loaiComboBox;
+    private JComboBox<String> trangThaiBox;
     private JTable table;
     private JLabel tongTienLabel;
     private DefaultTableModel tableModel;
-    private JButton btnThemDV, btnXoaDV, btnTao, btnDong, generateButton;
+    private JButton btnThemDV, btnXoaDV, btnTao, btnDong;
 
     private static final AtomicInteger counter = new AtomicInteger(1);
     private static final DecimalFormat currencyFormat = new DecimalFormat("#,###.##");
 
     // Màu sắc mới
-    private final Color MAIN_COLOR = new Color(150, 100, 170);
+    private final Color MAIN_COLOR = new Color(50, 205, 50);
     private final Color SECONDARY_COLOR = new Color(180, 140, 200);
     private final Color DANGER_COLOR = new Color(200, 80, 80);
     private final Color SUCCESS_COLOR = new Color(80, 160, 80);
     private final Color BLACK_COLOR = new Color(0, 0, 0);
-    private final Color CUSTOM_BLUE_COLOR = new Color(70, 130, 180);
 
     public TaoComBo() {
-        setTitle("Tạo Combo Dịch Vụ");
-        setSize(600, 700);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("");
+        setSize(600, 680);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(null);
         setResizable(false);
         setVisible(true);
+        try {
+    	    ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+    	    setIconImage(icon.getImage());
+    	} catch (Exception e) {
+    	    e.printStackTrace();
+    	}
 
         JPanel mainPanel = new JPanel(null);
         mainPanel.setBackground(Color.WHITE);
-        mainPanel.setBounds(0, 0, 600, 700);
+        mainPanel.setBounds(0, 0, 600, 680);
         add(mainPanel);
 
         // Logo
@@ -61,106 +72,36 @@ public class TaoComBo extends JFrame {
         mainPanel.add(title);
 
         // Mã Combo
-        JLabel maLabel = new JLabel("Mã Combo");
+        JLabel maLabel = new JLabel("Tên Combo");
         maLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
         maLabel.setForeground(BLACK_COLOR);
-        maLabel.setBounds(30, 155, 540, 20);
+        maLabel.setBounds(30, 155, 600, 20);
         mainPanel.add(maLabel);
 
-        maComboField = new JTextField();
-        maComboField.setFont(new Font("Times New Roman", Font.PLAIN, 14));
-        maComboField.setBounds(30, 180, 400, 25);
-        maComboField.setEditable(false);
-        mainPanel.add(maComboField);
-
-        generateButton = createStyledButton("Tạo mã", CUSTOM_BLUE_COLOR);
-        generateButton.setBounds(440, 180, 130, 25);
-        generateButton.setFont(new Font("Arial", Font.BOLD, 12));
-        mainPanel.add(generateButton);
-
-        // Loại combo
-        JLabel loaiComboLabel = new JLabel("Loại Combo");
-        loaiComboLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
-        loaiComboLabel.setForeground(BLACK_COLOR);
-        loaiComboLabel.setBounds(30, 210, 540, 20);
-        mainPanel.add(loaiComboLabel);
-
-        loaiComboBox = new JComboBox<>(new String[]{"Combo Thường", "Combo Đặc biệt", "Combo VIP"});
-        loaiComboBox.setFont(new Font("Times New Roman", Font.PLAIN, 14));
-        loaiComboBox.setBounds(30, 235, 540, 25);
-        mainPanel.add(loaiComboBox);
+        tenComBo = new JTextField();
+        tenComBo.setFont(new Font("Times New Roman", Font.PLAIN, 14));
+        tenComBo.setBounds(30, 180, 540, 25);
+        mainPanel.add(tenComBo);
 
         // Mô tả
         JLabel moTaLabel = new JLabel("Mô tả chi tiết");
         moTaLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
         moTaLabel.setForeground(BLACK_COLOR);
-        moTaLabel.setBounds(30, 265, 540, 20);
+        moTaLabel.setBounds(30, 210, 540, 20);
         mainPanel.add(moTaLabel);
 
         moTaArea = new JTextArea();
         moTaArea.setFont(new Font("Times New Roman", Font.PLAIN, 14));
         moTaArea.setLineWrap(true);
         JScrollPane moTaScroll = new JScrollPane(moTaArea);
-        moTaScroll.setBounds(30, 290, 540, 60);
+        moTaScroll.setBounds(30, 235, 540, 60);
         mainPanel.add(moTaScroll);
         
-        JPopupMenu moTaRightClickMenu = new JPopupMenu();
-        String[] moTaMau = {
-            "Combo thư giãn cuối tuần với massage và xông hơi.",
-            "Gói chăm sóc da đặc biệt dành cho khách hàng VIP.",
-            "Combo tiết kiệm với nhiều dịch vụ cơ bản.",
-            "Dịch vụ chăm sóc toàn diện cho cơ thể.",
-            "Combo tắm trắng và làm đẹp da cao cấp."
-        };
-
-        for (String moTa : moTaMau) {
-            JMenuItem item = new JMenuItem(moTa);
-            item.addActionListener(e -> moTaArea.setText(moTa));
-            moTaRightClickMenu.add(item);
-        }
-        moTaArea.setComponentPopupMenu(moTaRightClickMenu); // Chuột phải hiển thị menu này
-        JPopupMenu moTaTypingSuggestions = new JPopupMenu();
-
-        moTaArea.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyReleased(KeyEvent e) {
-                String text = moTaArea.getText();
-                String[] words = text.split("\\s+");
-                String lastWord = words.length > 0 ? words[words.length - 1] : "";
-
-                moTaTypingSuggestions.setVisible(false);
-                moTaTypingSuggestions.removeAll();
-
-                if (lastWord.length() >= 2) {
-                    for (String suggestion : moTaMau) {
-                        if (suggestion.toLowerCase().contains(lastWord.toLowerCase())) {
-                            JMenuItem item = new JMenuItem(suggestion);
-                            item.addActionListener(ae -> {
-                                moTaArea.setText(suggestion);
-                                moTaArea.requestFocus();
-                                moTaTypingSuggestions.setVisible(false);
-                            });
-                            moTaTypingSuggestions.add(item);
-                        }
-                    }
-
-                    if (moTaTypingSuggestions.getComponentCount() > 0) {
-                        try {
-                            Rectangle caretCoords = moTaArea.modelToView(moTaArea.getCaretPosition());
-                            moTaTypingSuggestions.show(moTaArea, caretCoords.x, caretCoords.y + 20);
-                        } catch (Exception ex) {
-                            ex.printStackTrace();
-                        }
-                    }
-                }
-            }
-        });
-
         // Bảng dịch vụ trong combo
         JLabel dvLabel = new JLabel("Danh sách dịch vụ trong combo");
         dvLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
         dvLabel.setForeground(BLACK_COLOR);
-        dvLabel.setBounds(30, 355, 540, 20);
+        dvLabel.setBounds(30, 300, 540, 20);
         mainPanel.add(dvLabel);
 
         // Model cho bảng dịch vụ
@@ -178,61 +119,48 @@ public class TaoComBo extends JFrame {
         table.setSelectionBackground(SECONDARY_COLOR);
         
         JScrollPane tableScroll = new JScrollPane(table);
-        tableScroll.setBounds(30, 380, 540, 100);
+        tableScroll.setBounds(30, 330, 540, 100);
         mainPanel.add(tableScroll);
 
         // Nút thêm/xóa dịch vụ
         btnThemDV = createStyledButton("Thêm Dịch Vụ", SUCCESS_COLOR);
-        btnThemDV.setBounds(30, 485, 140, 25);
+        btnThemDV.setBounds(30, 435, 140, 25);
         mainPanel.add(btnThemDV);
 
         btnXoaDV = createStyledButton("Xóa Dịch Vụ", DANGER_COLOR);
-        btnXoaDV.setBounds(190, 485, 140, 25);
+        btnXoaDV.setBounds(190, 435, 140, 25);
         mainPanel.add(btnXoaDV);
 
         // Tổng tiền
         tongTienLabel = new JLabel("Tổng tiền: 0 VND");
         tongTienLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
         tongTienLabel.setForeground(BLACK_COLOR);
-        tongTienLabel.setBounds(350, 485, 220, 25);
+        tongTienLabel.setBounds(350, 435, 220, 25);
         mainPanel.add(tongTienLabel);
 
-        // Trạng thái
-        JLabel trangThaiLabel = new JLabel("Trạng thái");
-        trangThaiLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
-        trangThaiLabel.setForeground(BLACK_COLOR);
-        trangThaiLabel.setBounds(30, 515, 540, 20);
-        mainPanel.add(trangThaiLabel);
-
-        trangThaiBox = new JComboBox<>(new String[]{"1 - Hoạt động", "0 - Ngưng hoạt động"});
-        trangThaiBox.setFont(new Font("Times New Roman", Font.PLAIN, 14));
-        trangThaiBox.setBounds(30, 540, 540, 25);
-        mainPanel.add(trangThaiBox);
-
         // Giá tiền
-        JLabel giaLabel = new JLabel("Giá bán combo (đã giảm giá nếu có)");
+        JLabel giaLabel = new JLabel("Giá combo ");
         giaLabel.setFont(new Font("Times New Roman", Font.BOLD, 14));
         giaLabel.setForeground(BLACK_COLOR);
-        giaLabel.setBounds(30, 570, 540, 20);
+        giaLabel.setBounds(30, 470, 540, 20);
         mainPanel.add(giaLabel);
 
         giaTienField = new JTextField();
         giaTienField.setFont(new Font("Times New Roman", Font.PLAIN, 14));
-        giaTienField.setBounds(30, 595, 540, 25);
+        giaTienField.setBounds(30, 500, 540, 25);
         mainPanel.add(giaTienField);
 
         // Nút tạo combo
         btnTao = createStyledButton("Tạo Combo", MAIN_COLOR);
-        btnTao.setBounds(150, 622, 120, 35);
+        btnTao.setBounds(150, 545, 120, 35);
         mainPanel.add(btnTao);
 
         // Nút đóng
         btnDong = createStyledButton("Đóng", DANGER_COLOR);
-        btnDong.setBounds(330, 622, 120, 35);
+        btnDong.setBounds(330, 545, 120, 35);
         mainPanel.add(btnDong);
 
         // Xử lý sự kiện
-        generateButton.addActionListener(e -> generateComboCode());
         btnTao.addActionListener(e -> handleTaoCombo());
         btnDong.addActionListener(e -> handleDong());
         btnThemDV.addActionListener(e -> themDichVu());
@@ -247,9 +175,7 @@ public class TaoComBo extends JFrame {
             }
         });
 
-        loaiComboBox.addActionListener(e -> capNhatGiaTheoLoaiCombo());
 
-        generateComboCode();
         
     }
 
@@ -264,39 +190,22 @@ public class TaoComBo extends JFrame {
         return button;
     }
 
-    private void capNhatGiaTheoLoaiCombo() {
-        String loaiCombo = (String) loaiComboBox.getSelectedItem();
-        double giaCoBan = tinhTongTien();
-        
-        switch (loaiCombo) {
-            case "Combo Thường":
-                giaTienField.setText(currencyFormat.format(giaCoBan * 0.9));
-                break;
-            case "Combo Đặc biệt":
-                giaTienField.setText(currencyFormat.format(giaCoBan * 1.0));
-                break;
-            case "Combo VIP":
-                giaTienField.setText(currencyFormat.format(giaCoBan * 1.2));
-                break;
-        }
-    }
 
-    private void generateComboCode() {
-        int number = counter.getAndIncrement();
-        String loaiCombo = (String) loaiComboBox.getSelectedItem();
-        String prefix = "";
-        
-        if (loaiCombo.equals("Combo Thường")) prefix = "T";
-        else if (loaiCombo.equals("Combo Đặc biệt")) prefix = "D";
-        else if (loaiCombo.equals("Combo VIP")) prefix = "V";
-        
-        String ma = String.format("CB%s%05d", prefix, number);
-        maComboField.setText(ma);
-    }
 
     private void themDichVu() {
-        Object[] options = {"DV001 - Massage - 500,000", "DV002 - Xông hơi - 300,000", "DV003 - Tắm trắng - 700,000"};
-        
+    	DAO_DichVu daoDichVu = new DAO_DichVu();
+        List<DichVu> danhSachDichVu = daoDichVu.layDanhSachTatCaDichVu();
+
+        if (danhSachDichVu.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Không có dịch vụ nào để chọn.", "", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        // Tạo danh sách dịch vụ dạng String để hiển thị
+        String[] options = danhSachDichVu.stream()
+                .map(dv -> dv.getMaDichVu() + " - " + dv.getTenDichVu() + " - " + currencyFormat.format(dv.getGiaDichVu()))
+                .toArray(String[]::new);
+
         String selected = (String) JOptionPane.showInputDialog(
                 this,
                 "Chọn dịch vụ:",
@@ -333,7 +242,7 @@ public class TaoComBo extends JFrame {
             tableModel.removeRow(selectedRow);
             tinhTongTien();
         } else {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn dịch vụ cần xóa", "Thông báo", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn dịch vụ cần xóa", "", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -354,20 +263,27 @@ public class TaoComBo extends JFrame {
     }
 
     private void handleTaoCombo() {
-        String ma = maComboField.getText().trim();
-        String loaiCombo = (String) loaiComboBox.getSelectedItem();
+        DAO_ComboDichVu ComBo = new DAO_ComboDichVu();
+
+        String ten = tenComBo.getText().trim();
         String moTa = moTaArea.getText().trim();
         String giaStr = giaTienField.getText().trim().replace(",", "");
-        int trangThai = trangThaiBox.getSelectedIndex();
+        boolean trangThai = true;
+
+        if (ten.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Tên combo không được để trống.", "", JOptionPane.ERROR_MESSAGE);
+            tenComBo.requestFocus();
+            return;
+        }
 
         if (moTa.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Mô tả không được để trống.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Mô tả không được để trống.", "", JOptionPane.ERROR_MESSAGE);
             moTaArea.requestFocus();
             return;
         }
 
         if (tableModel.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Vui lòng thêm ít nhất một dịch vụ vào combo.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lòng thêm ít nhất một dịch vụ vào combo.", "", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -381,40 +297,81 @@ public class TaoComBo extends JFrame {
             return;
         }
 
+        // Tạo mã combo tự động (VD: CB001, CB002,...)
+        String maCombo = ComBo.generateMaCombo();
+
+        // Xác nhận thông tin combo
         StringBuilder sb = new StringBuilder();
         sb.append("Thông tin combo sẽ được tạo:\n");
-        sb.append("- Mã combo: ").append(ma).append("\n");
-        sb.append("- Loại combo: ").append(loaiCombo).append("\n");
+        sb.append("- Mã combo: ").append(maCombo).append("\n");
+        sb.append("- Tên: ").append(ten).append("\n");
         sb.append("- Mô tả: ").append(moTa).append("\n");
-        sb.append("- Trạng thái: ").append(trangThaiBox.getSelectedItem()).append("\n");
+        sb.append("- Trạng thái: ").append("true");
         sb.append("- Giá bán: ").append(currencyFormat.format(giaTien)).append(" đ\n");
         sb.append("- Số lượng dịch vụ: ").append(tableModel.getRowCount()).append("\n");
-        
+
         int option = JOptionPane.showConfirmDialog(this, sb.toString(), "Xác nhận tạo combo", JOptionPane.OK_CANCEL_OPTION);
         if (option == JOptionPane.OK_OPTION) {
-            JOptionPane.showMessageDialog(this, "Tạo combo thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
-            resetForm();
+            try {
+                // Tạo đối tượng combo
+                ComBoDichVu combo = new ComBoDichVu(maCombo, ten, trangThai, moTa, giaTien);
+                DAO_ComboDichVu daoCombo = new DAO_ComboDichVu();
+                DAO_ChiTietComBoDichVu daoChiTiet = new DAO_ChiTietComBoDichVu();
+
+                // Thêm combo vào cơ sở dữ liệu
+                if (!daoCombo.themCombo(combo)) {
+                    JOptionPane.showMessageDialog(this, "Không thể tạo combo. Vui lòng thử lại!", "", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // Thêm chi tiết combo vào cơ sở dữ liệu
+                for (int i = 0; i < tableModel.getRowCount(); i++) {
+                    String maDV = tableModel.getValueAt(i, 0).toString();
+                    int soLuong = Integer.parseInt(tableModel.getValueAt(i, 3).toString());
+                    daoChiTiet.themChiTietCombo_DichVu(maCombo, maDV, soLuong);
+                }
+
+                // Hiển thị thông báo thành công
+                JOptionPane.showMessageDialog(this, "Tạo combo thành công!", "", JOptionPane.INFORMATION_MESSAGE);
+                
+                // Đóng cửa sổ sau khi tạo combo thành công
+                dispose();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Lỗi khi tạo combo: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
         }
     }
 
+
+
     private void handleDong() {
-        if (JOptionPane.showConfirmDialog(this, "Bạn có muốn đóng cửa sổ?\nMọi thay đổi chưa lưu sẽ bị mất.", 
-                "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            dispose();
-        }
+    	int choice = JOptionPane.showOptionDialog(
+    		    this,
+    		    "Bạn có muốn đóng cửa sổ?\nMọi thay đổi chưa lưu sẽ bị mất.",
+    		    "",
+    		    JOptionPane.YES_NO_OPTION,
+    		    JOptionPane.QUESTION_MESSAGE,
+    		    null,
+    		    new Object[]{"Có", "Không"},
+    		    "Không"
+    		);
+
+    		if (choice == JOptionPane.YES_OPTION) {
+    		    dispose();
+    		}
     }
 
     private void resetForm() {
-        generateComboCode();
-        loaiComboBox.setSelectedIndex(0);
         moTaArea.setText("");
-        trangThaiBox.setSelectedIndex(0);
         giaTienField.setText("");
         tableModel.setRowCount(0);
         tongTienLabel.setText("Tổng tiền: 0 đ");
     }
-
     public static void main(String[] args) {
-    	 SwingUtilities.invokeLater(() -> new TaoComBo());
+        // Khởi động trên Event Dispatch Thread của Swing
+        SwingUtilities.invokeLater(() -> {
+            new TaoComBo().setVisible(true);
+        });
     }
 }

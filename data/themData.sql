@@ -2,7 +2,8 @@
 
 -- Chèn dữ liệu vào TaiKhoan
 INSERT INTO TaiKhoan (idTaiKhoan, tenTaiKhoan, matKhau, ngayTao) VALUES
-('QL0001', 'admin1', 'Abc12345', '2025-03-31 10:05:00'),
+('QL0001', '1', '1', '2025-03-31 10:05:00'),
+('LT0001', 'nv', 'nv', '2025-03-31 10:06:00'),
 ('LT0002', 'nv_lethanh', 'le123abc', '2025-03-31 10:06:00'),
 ('QL0003', 'manager01', 'Mng67890', '2025-03-31 10:07:00'),
 ('LT0004', 'nv_nguyenvan', 'nvnv2025', '2025-03-31 10:08:00');
@@ -18,129 +19,147 @@ INSERT INTO KhachHang (maKhachHang, tenKhachHang, diaChi, soDienThoai, soCMND_Vi
 -- Chèn dữ liệu vào NhanVien
 INSERT INTO NhanVien (maNhanVien, tenNhanVien, loaiNhanVien, ngayVaoLam, taiKhoan, sdt, email, trangThai) VALUES 
 ('QL2501', N'Nguyễn Văn Nguyên', N'QL', '2025-01-15 08:00:00', 'QL0001', '0381234567', 'nguyenvn@gmail.com', N'Đang làm'),
-('LT2502', N'Đỗ Hoàng Minh', N'LT', '2025-02-01 08:00:00', 'LT0002', '0912345678', 'dohoangminh@gmail.com', N'Đang làm'),
+('LT2501', N'Anh Long', N'LT', '2025-02-01 08:00:00', 'LT0001', '0912345600', 'LongAnh@gmail.com', N'Đã nghỉ'),
+('LT2502', N'Đỗ Hoàng Minh', N'LT', '2025-02-01 08:00:00', 'LT0002', '0912345678', 'dminh6327@gmail.com', N'Đang làm'),
 ('LT2503', N'Huynh Khanh Lợi', N'LT', '2025-03-01 08:00:00', 'QL0003', '0709876543', 'huynhkl@gmail.com', N'Đang làm'),
 ('LT2504', N'Đỗ Văn Minh', N'LT', '2025-04-01 08:00:00', 'LT0004', '0938765432', 'dovanminh@gmail.com', N'Đang làm');
 
 -- Chèn dữ liệu vào CaLam (chỉ một ca mở)
-INSERT INTO CaLam (maCaLam, nhanVien, trangThai, tienQuy, thoiGianMo, thoiGianKet) VALUES 
-('CL000001', 'QL2501', N'Đã đóng', 500000, '2025-04-10 08:00:00', '2025-04-10 16:00:00'),
-('CL000002', 'LT2502', N'Đã đóng', 300000, '2025-04-10 16:00:00', '2025-04-11 00:00:00'),
-('CL000003', 'LT2503', N'Đã đóng', 200000, '2025-04-11 00:00:00', '2025-04-11 08:00:00'),
-('CL000004', 'LT2504', N'Đang mở', 250000, '2025-04-11 08:00:00', '2025-04-11 16:00:00');
+INSERT INTO CaLam (maCaLam, maNhanVien, trangThai, tienQuy, thoiGianMo, thoiGianKet) VALUES 
+('CL000001', 'QL2501', N'Đã đóng', 500000, '2025-04-10 08:00:00', '2025-04-10 16:00:00');
 
 -- Chèn dữ liệu vào LoaiPhong
 INSERT INTO LoaiPhong (maLoaiPhong, tenLoaiPhong, moTa, giaPhong, soNguoiO) VALUES 
-('SP001', N'Tiêu Chuẩn 1 người', N'Phòng tiện nghi, 1 giường đơn (TC1)', 300000, 1),
-('SP002', N'Tiêu Chuẩn 2 người', N'Phòng tiện nghi, 2 giường đơn (TC2)', 500000, 2),
-('SP003', N'Tiêu Chuẩn 4 người', N'Phòng tiện nghi, 1 giường đôi (TC3)', 800000, 4),
-('SR001', N'Cao Cấp 1 người', N'Phòng hiện đại, 1 giường đơn (CC1)', 600000, 1),
-('SR002', N'Cao Cấp 2 người', N'Phòng hiện đại, 2 giường đơn (CC2)', 900000, 2),
-('SR003', N'Cao Cấp 4 người', N'Phòng hiện đại, 1 giường đôi (CC3)', 1200000, 4),
-('DR001', N'Hạng Sang King', N'Phòng sang trọng, 1 giường King (PS1)', 2000000, 2),
-('DR002', N'Hạng Sang Queen', N'Phòng sang trọng, 1 giường Queen (PS2)', 1800000, 2),
-('PS001', N'Thượng Hạng', N'Phòng VIP, 1 giường cao thượng hạng (TH)', 3000000, 3);
+('SP001', N'Tiêu Chuẩn đơn', N'Phòng tiện nghi, 1 giường đơn, có thể có giường phụ (TC1)', 500000, 2),
+('SP002', N'Tiêu Chuẩn đôi', N'Phòng tiện nghi, 2 giường đơn, có thể có giường phụ (TC2)', 600000, 3),
+('SP003', N'Tiêu Chuẩn 2 đơn', N'Phòng tiện nghi, 1 giường đôi, có thể có giường phụ (TC3)', 650000, 3),
+('SR001', N'Cao Cấp đơn', N'Phòng hiện đại, 1 giường đơn, có thể có giường phụ (CC1)', 750000, 2),
+('SR002', N'Cao Cấp đôi', N'Phòng hiện đại, 2 giường đơn, có thể có giường phụ (CC2)', 900000, 3),
+('SR003', N'Cao Cấp 2 đơn', N'Phòng hiện đại, 1 giường đôi, có thể có giường phụ (CC3)', 1000000, 3),
+('DR001', N'Hạng Sang King', N'Phòng sang trọng giường King, có thể có giường phụ (PS1)', 1800000, 4),
+('DR002', N'Hạng Sang Queen', N'Phòng sang trọng giường Queen, có thể có giường phụ (PS2)', 1600000, 4),
+('PS001', N'Thượng Hạng', N'Phòng VIP, 1 giường cao thượng hạng, có thể có giường phụ (TH)', 2500000, 5);
 
 -- Chèn dữ liệu vào Phong
 INSERT INTO Phong (maPhong, tenPhong, loaiPhong, soTang, trangThai) VALUES 
 -- Tầng 1: 20 phòng
 -- 20 phòng Tiêu Chuẩn (Standard Rooms)
-('P001', N'Phòng 101', 'SP001', 1, N'Trống'),
-('P002', N'Phòng 102', 'SP001', 1, N'Trống'),
-('P003', N'Phòng 103', 'SP001', 1, N'Trống'),
-('P004', N'Phòng 104', 'SP001', 1, N'Trống'),
-('P005', N'Phòng 105', 'SP001', 1, N'Trống'),
-('P006', N'Phòng 106', 'SP001', 1, N'Trống'),
-('P007', N'Phòng 107', 'SP001', 1, N'Trống'),
-('P008', N'Phòng 108', 'SP001', 1, N'Trống'),
-('P009', N'Phòng 109', 'SP001', 1, N'Trống'),
-('P010', N'Phòng 110', 'SP001', 1, N'Trống'),
-('P011', N'Phòng 111', 'SP001', 1, N'Trống'),
-('P012', N'Phòng 112', 'SP001', 1, N'Trống'),
+('P001', N'Phòng 101', 'SP001', 1, N'Đang hoạt động'),
+('P002', N'Phòng 102', 'SP001', 1, N'Đang hoạt động'),
+('P003', N'Phòng 103', 'SP001', 1, N'Đang hoạt động'),
+('P004', N'Phòng 104', 'SP001', 1, N'Đang hoạt động'),
+('P005', N'Phòng 105', 'SP001', 1, N'Đang hoạt động'),
+('P006', N'Phòng 106', 'SP001', 1, N'Đang hoạt động'),
+('P007', N'Phòng 107', 'SP001', 1, N'Đang hoạt động'),
+('P008', N'Phòng 108', 'SP001', 1, N'Đang hoạt động'),
+('P009', N'Phòng 109', 'SP001', 1, N'Đang hoạt động'),
+('P010', N'Phòng 110', 'SP001', 1, N'Đang hoạt động'),
+('P011', N'Phòng 111', 'SP002', 1, N'Đang hoạt động'),
+('P012', N'Phòng 112', 'SP002', 1, N'Đang hoạt động'),
+('P013', N'Phòng 113', 'SP002', 1, N'Đang hoạt động'),
+('P014', N'Phòng 114', 'SP002', 1, N'Đang hoạt động'),
+('P015', N'Phòng 115', 'SP002', 1, N'Đang hoạt động'),
+('P016', N'Phòng 116', 'SP003', 1, N'Đang hoạt động'),
+('P017', N'Phòng 117', 'SP003', 1, N'Đang hoạt động'),
+('P018', N'Phòng 118', 'SP003', 1, N'Đang hoạt động'),
+('P019', N'Phòng 119', 'SP003', 1, N'Đang hoạt động'),
+('P020', N'Phòng 120', 'SP003', 1, N'Đang hoạt động'),
 
 -- Tầng 2: 20 phòng
 -- 10 phòng Tiêu Chuẩn (Standard Rooms)
-('P013', N'Phòng 201', 'SP001', 2, N'Trống'),
-('P014', N'Phòng 202', 'SP001', 2, N'Trống'),
-('P015', N'Phòng 203', 'SP001', 2, N'Trống'),
-('P016', N'Phòng 204', 'SP001', 2, N'Trống'),
-('P017', N'Phòng 205', 'SP001', 2, N'Trống'),
-('P018', N'Phòng 206', 'SP001', 2, N'Trống'),
-('P019', N'Phòng 207', 'SP001', 2, N'Trống'),
-('P020', N'Phòng 208', 'SP001', 2, N'Trống'),
-('P021', N'Phòng 209', 'SP001', 2, N'Trống'),
-('P022', N'Phòng 210', 'SP001', 2, N'Trống'),
+('P021', N'Phòng 201', 'SP002', 2, N'Đang hoạt động'),
+('P022', N'Phòng 202', 'SP002', 2, N'Đang hoạt động'),
+('P023', N'Phòng 203', 'SP002', 2, N'Đang hoạt động'),
+('P024', N'Phòng 204', 'SP002', 2, N'Đang hoạt động'),
+('P025', N'Phòng 205', 'SP002', 2, N'Đang hoạt động'),
+('P026', N'Phòng 206', 'SP003', 2, N'Đang hoạt động'),
+('P027', N'Phòng 207', 'SP003', 2, N'Đang hoạt động'),
+('P028', N'Phòng 208', 'SP003', 2, N'Đang hoạt động'),
+('P029', N'Phòng 209', 'SP003', 2, N'Đang hoạt động'),
+('P030', N'Phòng 210', 'SP003', 2, N'Đang hoạt động'),
 -- 10 phòng Cao Cấp (Superior Rooms)
-('P023', N'Phòng 211', 'SR001', 2, N'Trống'),
-('P024', N'Phòng 212', 'SR001', 2, N'Trống'),
-('P025', N'Phòng 213', 'SR001', 2, N'Trống'),
-('P026', N'Phòng 214', 'SR001', 2, N'Trống'),
-('P027', N'Phòng 215', 'SR002', 2, N'Trống'),
-('P028', N'Phòng 216', 'SR002', 2, N'Trống'),
-('P029', N'Phòng 217', 'SR002', 2, N'Trống'),
-('P030', N'Phòng 218', 'SR002', 2, N'Trống'),
--- 4 phòng Hạng Sang (Deluxe Rooms)
-('P031', N'Phòng 219', 'DR001', 2, N'Trống'),
-('P032', N'Phòng 220', 'DR001', 2, N'Trống'),
+('P031', N'Phòng 211', 'SR001', 2, N'Đang hoạt động'),
+('P032', N'Phòng 212', 'SR001', 2, N'Đang hoạt động'),
+('P033', N'Phòng 213', 'SR001', 2, N'Đang hoạt động'),
+('P034', N'Phòng 214', 'SR001', 2, N'Đang hoạt động'),
+('P035', N'Phòng 215', 'SR001', 2, N'Đang hoạt động'),
+('P036', N'Phòng 216', 'SR001', 2, N'Đang hoạt động'),
+('P037', N'Phòng 217', 'SR002', 2, N'Đang hoạt động'),
+('P038', N'Phòng 218', 'SR002', 2, N'Đang hoạt động'),
+('P039', N'Phòng 219', 'DR001', 2, N'Đang hoạt động'),
+('P040', N'Phòng 220', 'DR002', 2, N'Đang hoạt động'),
 
 -- Tầng 3: 10 phòng
--- 4 phòng Cao Cấp (Superior Rooms)
-('P033', N'Phòng 301', 'SR001', 3, N'Trống'),
-('P034', N'Phòng 302', 'SR001', 3, N'Trống'),
-('P035', N'Phòng 303', 'SR002', 3, N'Trống'),
-('P036', N'Phòng 304', 'SR002', 3, N'Trống'),
--- 4 phòng Hạng Sang (Deluxe Rooms)
-('P037', N'Phòng 305', 'DR001', 3, N'Trống'),
-('P038', N'Phòng 306', 'DR001', 3, N'Trống'),
-('P039', N'Phòng 307', 'DR002', 3, N'Trống'),
-('P040', N'Phòng 308', 'DR002', 3, N'Trống'),
--- 2 phòng Thượng Hạng (Premium Rooms)
-('P041', N'Phòng 309', 'PS001', 3, N'Trống'),
-('P042', N'Phòng 310', 'PS001', 3, N'Trống'),
+--8 phòng cao cấp 2 phòng hạng sang
+('P041', N'Phòng 301', 'SR002', 3, N'Đang hoạt động'),
+('P042', N'Phòng 302', 'SR002', 3, N'Đang hoạt động'),
+('P043', N'Phòng 303', 'SR003', 3, N'Đang hoạt động'),
+('P044', N'Phòng 304', 'SR003', 3, N'Đang hoạt động'),
+('P045', N'Phòng 305', 'SR003', 3, N'Đang hoạt động'),
+('P046', N'Phòng 306', 'SR003', 3, N'Đang hoạt động'),
+('P047', N'Phòng 307', 'SR003', 3, N'Đang hoạt động'),
+('P048', N'Phòng 308', 'SR003', 3, N'Đang hoạt động'),
+('P049', N'Phòng 309', 'DR001', 3, N'Đang hoạt động'),
+('P050', N'Phòng 310', 'DR002', 3, N'Đang hoạt động'),
 
 -- Tầng 4: 10 phòng
--- 3 phòng Thượng Hạng (Premium Rooms)
-('P043', N'Phòng 401', 'PS001', 4, N'Trống'),
-('P044', N'Phòng 402', 'PS001', 4, N'Trống'),
-('P045', N'Phòng 403', 'PS001', 4, N'Trống'),
--- 2 phòng Cao Cấp (Superior Rooms)
-('P046', N'Phòng 404', 'SR001', 4, N'Trống'),
-('P047', N'Phòng 405', 'SR001', 4, N'Trống'),
--- 3 phòng Hạng Sang (Deluxe Rooms)
-('P048', N'Phòng 406', 'DR001', 4, N'Trống'),
-('P049', N'Phòng 407', 'DR002', 4, N'Trống'),
-('P050', N'Phòng 408', 'DR002', 4, N'Trống');
+--6 phòng hạng sang 2 phòng thượng hạng
+('P051', N'Phòng 401', 'DR001', 4, N'Đang hoạt động'),
+('P052', N'Phòng 402', 'DR001', 4, N'Đang hoạt động'),
+('P053', N'Phòng 403', 'DR001', 4, N'Đang hoạt động'),
+('P054', N'Phòng 404', 'DR002', 4, N'Đang hoạt động'),
+('P055', N'Phòng 405', 'DR002', 4, N'Đang hoạt động'),
+('P056', N'Phòng 406', 'DR002', 4, N'Đang hoạt động'),
+('P057', N'Phòng 407', 'PS001', 4, N'Đang hoạt động'),
+('P058', N'Phòng 408', 'PS001', 4, N'Đang hoạt động'),
+('P059', N'Phòng 409', 'PS001', 4, N'Đang hoạt động'),
+('P060', N'Phòng 410', 'PS001', 4, N'Đang hoạt động');
 
 
 -- Chèn dữ liệu vào PhieuDatPhong
-INSERT INTO PhieuDatPhong (maPhieuDatPhong, nhanVien, khachHang, ngayDat, trangThai, tongSoNguoiO) VALUES 
-('SP000001', 'LT2502', 'KH000001', '2025-04-11 10:00:00', '0', 2);
+INSERT INTO PhieuDatPhong (maPhieuDatPhong, nhanVien, khachHang, ngayDat, trangThai, soNguoiLon, soTreEm) VALUES 
+('SP000001', 'LT2502', 'KH000001', '2025-04-11 10:00:00', '2', 2, 1);
 
--- Chèn dữ liệu vào ComBoDichVu
-INSERT INTO ComBoDichVu (maCombo, tenCombo, moTa, giaTien, trangThai) VALUES 
-('CB000001', N'Combo Ăn Uống', N'Bữa sáng buffet và nước uống miễn phí', 200000, N'Đang áp dụng'),
-('CB000002', N'Combo Thư Giãn', N'Massage 60 phút và trà thảo mộc', 500000, N'Đang áp dụng'),
-('CB000003', N'Combo Tham Quan', N'Tour du lịch 1 ngày quanh thành phố', 1000000, N'Đang áp dụng');
+-- Chèn dữ liệu vào bảng ComBoDichVu
+INSERT INTO ComBoDichVu (maCombo, tenCombo, moTa, giaTien, trangThai) 
+VALUES 
+('CB000001', N'Combo Ăn Uống', N'Bữa sáng buffet và nước uống miễn phí', 200000, 1),
+('CB000002', N'Combo Thư Giãn', N'Massage 60 phút và trà thảo mộc', 500000, 1),
+('CB000003', N'Combo Tham Quan', N'Tour du lịch 1 ngày quanh thành phố', 1000000, 1),
+('CB000004', N'Combo Cũ', N'Dịch vụ không còn áp dụng', 300000, 0);
 
--- Chèn dữ liệu vào DichVu
-INSERT INTO DichVu (maDichVu, tenDichVu, giaDichVu, moTa, comboDichVu, trangThai) VALUES 
-('DV001', N'Bữa sáng buffet', 100000, N'Bữa sáng đa dạng món ăn', 'CB000001', N'Đang cung cấp'),
-('DV002', N'Massage thư giãn', 300000, N'Massage toàn thân 60 phút', 'CB000002', N'Đang cung cấp'),
-('DV003', N'Tour thành phố', 700000, N'Hướng dẫn viên và xe đưa đón', 'CB000003', N'Đang cung cấp'),
-('DV004', N'Giặt là', 50000, N'Giặt và ủi quần áo nhanh', NULL, N'Đang cung cấp'),
-('DV005', N'Đưa đón sân bay', 200000, N'Xe riêng từ sân bay đến khách sạn', NULL, N'Đang cung cấp'),
-('DV006', N'Thuê xe máy', 150000, N'Xe máy cho 1 ngày', NULL, N'Đang cung cấp');
+-- Chèn dữ liệu vào bảng DichVu
+INSERT INTO DichVu (maDichVu, tenDichVu, giaDichVu, moTa, trangThai) 
+VALUES 
+('DV001', N'Bữa sáng buffet', 100000, N'Bữa sáng đa dạng món ăn', 1),
+('DV002', N'Massage thư giãn', 300000, N'Massage toàn thân 60 phút', 1),
+('DV003', N'Tour thành phố', 700000, N'Hướng dẫn viên và xe đưa đón', 1),
+('DV004', N'Giặt là', 50000, N'Giặt và ủi quần áo nhanh', 1),
+('DV005', N'Đưa đón sân bay', 200000, N'Xe riêng từ sân bay đến khách sạn', 1),
+('DV006', N'Thuê xe máy', 150000, N'Xe máy cho 1 ngày', 1);
+
+-- Chèn dữ liệu vào bảng ChiTietCombo
+INSERT INTO ComBo_DichVu (maCombo, maDichVu, soLuong) 
+VALUES 
+('CB000001', 'DV001', 1),
+('CB000001', 'DV004', 1),
+('CB000002', 'DV002', 1),
+('CB000002', 'DV005', 1),
+('CB000003', 'DV003', 1),
+('CB000003', 'DV006', 1),
+('CB000004', 'DV004', 1);
+
 
 -- Chèn dữ liệu vào ChiTietPhieuDatPhong
-INSERT INTO ChiTietPhieuDatPhong (phieuDatPhong, phong, ngayDen, ngayDi, nguoiO, tienDatCoc, moTa) VALUES
-('SP000001', 'P003', '2025-04-11 14:00:00', '2025-04-12 12:00:00', 2, 200000, N'Phòng Tiêu Chuẩn 2 người');
+INSERT INTO ChiTietPhieuDatPhong (phieuDatPhong, phong, ngayDen, ngayDi, tienDatCoc, moTa) VALUES
+('SP000001', 'P003', '2025-04-11 14:00:00', '2025-04-12 12:00:00', 200000, N'Phòng tiêu chuẩn đơn cho khách lẻ');
 
 
 -- Chèn dữ liệu vào KhuyenMai
-INSERT INTO KhuyenMai (maKhuyenMai, tenKhuyenMai, trangThai, giamGia) VALUES 
-('KM000001', N'Ưu đãi mùa hè', '1', 20),
-('KM000002', N'Khuyến mãi Tết', '0', 50),
-('KM000003', N'Giảm giá cuối tuần', '0', 10);
+INSERT INTO KhuyenMai (maKhuyenMai, tenKhuyenMai, trangThai, giamGia, moTa) VALUES 
+('KM000001', N'Ưu đãi mùa hè', N'Đang hoạt động', 20.00, N'Áp dụng cho tất cả dịch vụ từ tháng 6 đến tháng 8. Giảm 20% cho hóa đơn từ 1.000.000 VNĐ trở lên'),
+('KM000002', N'Khuyến mãi Tết', N'Đang hoạt động', 50.00, N'Chương trình đặc biệt dịp Tết Nguyên Đán. Giảm 50% cho đặt phòng trước 30 ngày. Áp dụng từ 1/12 đến 31/1'),
+('KM000003', N'Giảm giá cuối tuần', N'Ngừng hoạt động', 10.00, N'Ưu đãi 10% cho tất cả dịch vụ sử dụng từ thứ 6 đến chủ nhật hàng tuần. Không áp dụng cùng các khuyến mãi khác');
 
 -- Chèn dữ liệu vào HoaDonHoanTien
 INSERT INTO HoaDonHoanTien (maHDHT, nhanVien, ngayHuyPhong, tienHoanTra, phieuDatPhong) 
@@ -148,13 +167,17 @@ VALUES
 ('HT110000012502001', 'LT2502', '2025-04-11 11:00:00', 200000, 'SP000001');
 
 -- Chèn dữ liệu vào ChiTietDichVu
-INSERT INTO ChiTietDichVu (dichVu, phieuDatPhong, phong, soLuong, ngayHetHan) VALUES
+INSERT INTO ChiTietDichVu (dichVu, phieuDatPhong, phong, soLuong, ngayDat) VALUES
 ('DV004', 'SP000001', 'P003', 1, '2025-04-12 12:00:00');
 
+-- Chèn dữ liệu vào ChiTietComBo
+INSERT INTO ChiTietComBo (ComBoDichVu, phieuDatPhong, phong, soLuong, ngayDat) VALUES
+('CB000003', 'SP000001', 'P003', 3, '2025-05-18 15:45:00');
+
 -- Chèn dữ liệu vào HoaDon
-INSERT INTO HoaDon (maHD, ngayLapHoaDon, thueVAT, thueDichVu, nhanVien, khachHang, phieuDatPhong, phong, khuyenMai, thanhTien, trangThai, dichVu) VALUES 
-('HD110000012502001', '2025-04-11 12:00:00', 10.0, 5.0, 'LT2502', 'KH000001', 'SP000001', 'P003', 'KM000001', 606000, N'Đã thanh toán', 'DV004');
+INSERT INTO HoaDon (maHD, ngayLapHoaDon, thueVAT, thueDichVu, nhanVien, khachHang, phieuDatPhong, khuyenMai, thanhTien, trangThai) VALUES 
+('HD110000012502001', '2025-04-11 12:00:00', 10.0, 5.0, 'LT2502', 'KH000001', 'SP000001', 'KM000001', 606000, N'1');
 
 -- Chèn dữ liệu vào PhuThu
 INSERT INTO PhuThu (maPhuThu, tenPhuThu, tienPhuThu, hoaDon) VALUES
-('PT000001', N'Thêm giờ trả phòng', 100000, 'HD110000012502001');
+('PT000001', N'Trẻ em ở cùng(1)', 100000, 'HD110000012502001');

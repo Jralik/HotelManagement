@@ -3,188 +3,812 @@ package overlayUI;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
+
+import dao.DAO_ChiTietComBo;
+import dao.DAO_ChiTietDichVu;
+import dao.DAO_ChiTietPhieuDatPhong;
+import dao.DAO_HoaDon;
+import dao.DAO_KhuyenMai;
+import dao.DAO_PhuThu;
+import entity.ChiTietComBo;
+import entity.ChiTietPhieuDatPhong;
+import entity.HoaDon;
+import entity.KhuyenMai;
+import entity.Phong;
+import entity.PhuThu;
+
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.imageio.ImageIO;
 
 public class PhieuThanhToan extends JFrame {
 
-    public PhieuThanhToan(String maHoaDon, String ngayLap, String nhanVien, 
-                         String khachHang, Object[][] dichVuData, String tongTien) {
-        setTitle("PHIẾU THANH TOÁN HÓA ĐƠN");
-        setUndecorated(true);
-        getRootPane().setWindowDecorationStyle(JRootPane.PLAIN_DIALOG);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(600, 600);
-        setLayout(null);
-        setResizable(false);
+	private LocalDateTime ngayLap;
+	private double TongtienPhong;
+	private double TongtienDichVu;
+	private double tongTienDatCoc;
+	private double tongTien;
+	private DefaultTableModel model;
+	private KhuyenMai khuyenMaiApDung;
+	private JLabel tongTienPhong_DichVu;
+	private JLabel tongTienThueValue;
+	private JLabel tongTienThueLabel;
+	private JLabel tongTienPhong_DichVuValue;
+	private JLabel tongTienLabel;
+	private JLabel tongTienValue;
+	private JLabel tienGiamGiaValue;
+	private JLabel tienGiamGiaLabel;
+	private double TongTienChuaGiamGia;
+	public JLabel titleLabel;
+	public JButton btnHuy;
+	public JButton xacNhanButton;
+	private JLabel tongTienCocLabel;
+	private JLabel tongTienCocValue;
+	private JLabel tongTienTraLabel;
+	private JLabel tongTienTraValue;
+	private JComboBox<String> cmbMaKhuyenMai;
+	private JComboBox<Object> cmbPhuThu;
+	public JButton btnThemPhuThu;
+	private double phuThuCheckInSom;
+	private double phuThuCheckOutTre;
+	private double phuThuTreEm;
+	private double TongPhuThuTruocDo = 0;
+	private double TongPhuThu = 0;
+	private JLabel lbTongTienPhuThu;
+	private JLabel lbTongPhuThuValue;
+	private List<PhuThu> dsPhuThu = new ArrayList<>();
+	private List<PhuThu> dsPhuThuCu = null;
+	private List<ChiTietPhieuDatPhong> dsChiTietPhong = null;
+	// Lấy danh sách dịch vụ
+	private List<Object> dsDichVu = null;
+	private String tenPhuThu;
+	private int soLuong;
+	private double phuThuCheckOutSom;
+	private long soNgayCheckOutSom;
+	private double TongTienGiamGia = 0.0;
+	public JButton btnThemMoiPhuThu;
+	private JPopupMenu popupMenu;
+	private long thoiGianO;
+	public JButton btnApDungKM;
+	public JButton btnRefresh;
 
-        // Màu nền
-        Color backgroundColor = new Color(240, 240, 240);
-        getContentPane().setBackground(backgroundColor);
+	public PhieuThanhToan(HoaDon hoaDon, String ngayDen, String ngayDi) {
+		setTitle("PHIẾU THANH TOÁN HÓA ĐƠN");
+		setUndecorated(true);
+		getRootPane().setWindowDecorationStyle(JRootPane.PLAIN_DIALOG);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setSize(550, 750);
+		setLayout(null);
+		setResizable(false);
+		// Cấu hình hiển thị
+		setLocationRelativeTo(null);
 
-        // Thêm logo
-        try {
-            File imageFile = new File("img/logodau.jpg");
-            Image image = ImageIO.read(imageFile).getScaledInstance(600, 120, Image.SCALE_SMOOTH);
-            ImageIcon imageIcon = new ImageIcon(image);
-            JLabel imageLabel = new JLabel(imageIcon);
-            imageLabel.setBounds(0, 0, 600, 120);
-            add(imageLabel);
-        } catch (IOException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Không thể tải hình ảnh logo", "Lỗi", JOptionPane.ERROR_MESSAGE);
-        }
+		// Màu nền
+		Color backgroundColor = new Color(240, 240, 240);
+		getContentPane().setBackground(backgroundColor);
 
-        // Label tiêu đề
-        JLabel titleLabel = new JLabel("PHIẾU THANH TOÁN HÓA ĐƠN");
-        titleLabel.setBounds(180, 130, 250, 30);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        add(titleLabel);
+		// Thêm logo
+		try {
+			File imageFile = new File("img/logodau.jpg");
+			Image image = ImageIO.read(imageFile).getScaledInstance(550, 120, Image.SCALE_SMOOTH);
+			ImageIcon imageIcon = new ImageIcon(image);
+			JLabel imageLabel = new JLabel(imageIcon);
+			imageLabel.setBounds(0, 0, 550, 120);
+			add(imageLabel);
+		} catch (IOException e) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog(this, "Không thể tải hình ảnh logo", "Lỗi", JOptionPane.ERROR_MESSAGE);
+		}
 
-        // Thông tin cơ bản
-        int yPos = 180;
-        int labelWidth = 100;
-        int valueWidth = 300;
+		// Label tiêu đề
+		titleLabel = new JLabel("HÓA ĐƠN THANH TOÁN");
+		titleLabel.setBounds(175, 130, 250, 30);
+		titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
+		add(titleLabel);
 
-        // Mã hóa đơn
-        JLabel maHoaDonLabel = new JLabel("Mã hóa đơn:");
-        maHoaDonLabel.setBounds(50, yPos, labelWidth, 20);
-        add(maHoaDonLabel);
-        
-        JLabel maHoaDonValue = new JLabel(maHoaDon);
-        maHoaDonValue.setBounds(150, yPos, valueWidth, 20);
-        maHoaDonValue.setFont(new Font("Arial", Font.PLAIN, 12));
-        add(maHoaDonValue);
+		// Thông tin cơ bản
+		int yPos = 170;
+		int labelWidth = 200;
+		int valueWidth = 300;
 
-        // Nhân viên
-        yPos += 30;
-        JLabel nhanVienLabel = new JLabel("Nhân viên:");
-        nhanVienLabel.setBounds(50, yPos, labelWidth, 20);
-        add(nhanVienLabel);
-        
-        JLabel nhanVienValue = new JLabel(nhanVien);
-        nhanVienValue.setBounds(150, yPos, valueWidth, 20);
-        nhanVienValue.setFont(new Font("Arial", Font.PLAIN, 12));
-        add(nhanVienValue);
+		// Mã hóa đơn
+		JLabel maHoaDonLabel = new JLabel("Mã hóa đơn:");
+		maHoaDonLabel.setBounds(50, yPos, labelWidth, 20);
+		add(maHoaDonLabel);
 
-        // Khách hàng
-        yPos += 30;
-        JLabel khachHangLabel = new JLabel("Khách hàng:");
-        khachHangLabel.setBounds(50, yPos, labelWidth, 20);
-        add(khachHangLabel);
-        
-        JLabel khachHangValue = new JLabel(khachHang);
-        khachHangValue.setBounds(150, yPos, valueWidth, 20);
-        khachHangValue.setFont(new Font("Arial", Font.PLAIN, 12));
-        add(khachHangValue);
+		JLabel maHoaDonValue = new JLabel(hoaDon.getMaHD());
+		maHoaDonValue.setBounds(150, yPos, valueWidth, 20);
+		maHoaDonValue.setFont(new Font("Arial", Font.PLAIN, 12));
+		add(maHoaDonValue);
 
-        // Ngày lập
-        yPos += 30;
-        JLabel ngayLapLabel = new JLabel("Ngày lập:");
-        ngayLapLabel.setBounds(50, yPos, labelWidth, 20);
-        add(ngayLapLabel);
-        
-        JLabel ngayLapValue = new JLabel(ngayLap);
-        ngayLapValue.setBounds(150, yPos, valueWidth, 20);
-        ngayLapValue.setFont(new Font("Arial", Font.PLAIN, 12));
-        add(ngayLapValue);
+		// Nhân viên
+		yPos += 20;
+		JLabel nhanVienLabel = new JLabel("Nhân viên:");
+		nhanVienLabel.setBounds(50, yPos, labelWidth, 20);
+		add(nhanVienLabel);
 
-        // Bảng dịch vụ (giống như trong hình)
-        yPos += 40;
-        String[] columnNames = {"STT", "Tên phòng/Dịch vụ", "Thời gian/Đơn vị", "Tiền", "Vat/Phạt", "Ghi Chú"};
-        DefaultTableModel model = new DefaultTableModel(columnNames, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
+		JLabel nhanVienValue = new JLabel(hoaDon.getNhanVien().getTenNhanVien());
+		nhanVienValue.setBounds(150, yPos, valueWidth, 20);
+		nhanVienValue.setFont(new Font("Arial", Font.PLAIN, 12));
+		add(nhanVienValue);
+
+		// Khách hàng
+		yPos += 20;
+		JLabel khachHangLabel = new JLabel("Khách hàng:");
+		khachHangLabel.setBounds(50, yPos, labelWidth, 20);
+		add(khachHangLabel);
+
+		JLabel khachHangValue = new JLabel(hoaDon.getKhachHang().getTenKhachHang());
+		khachHangValue.setBounds(150, yPos, valueWidth, 20);
+		khachHangValue.setFont(new Font("Arial", Font.PLAIN, 12));
+		add(khachHangValue);
+
+		// Ngày lập
+		yPos += 20;
+		JLabel ngayLapLabel = new JLabel("Ngày lập:");
+		ngayLapLabel.setBounds(50, yPos, labelWidth, 20);
+		add(ngayLapLabel);
+
+		ngayLap = LocalDateTime.now();
+		DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yy");
+		JLabel ngayLapValue = new JLabel(ngayLap.format(dateFormat));
+		ngayLapValue.setBounds(150, yPos, valueWidth, 20);
+		ngayLapValue.setFont(new Font("Arial", Font.PLAIN, 12));
+		add(ngayLapValue);
+
+		// Ngày lập
+		yPos += 20;
+		JLabel thoiGianOLabel = new JLabel("Thời gian ở:");
+		thoiGianOLabel.setBounds(50, yPos, labelWidth, 20);
+		add(thoiGianOLabel);
+
+		JLabel thoiGianOValue = new JLabel(ngayDen + "-" + ngayDi);
+		thoiGianOValue.setBounds(150, yPos, valueWidth, 20);
+		thoiGianOValue.setFont(new Font("Arial", Font.PLAIN, 12));
+		add(thoiGianOValue);
+
+		// Thêm phần nhập mã khuyến mãi
+		yPos += 30;
+
+		JLabel lblMaKhuyenMai = new JLabel("Mã khuyến mãi:"); 
+		lblMaKhuyenMai.setBounds(50, yPos, 100, 20);
+		add(lblMaKhuyenMai);
+
+		cmbMaKhuyenMai = new JComboBox<>();
+		cmbMaKhuyenMai.setBounds(150, yPos, 200, 25);
+		add(cmbMaKhuyenMai);
+
+		List<String> dsMaKhuyenMai = null;
+		try {
+			dsMaKhuyenMai = new DAO_KhuyenMai().layDanhSachMaDangHoatDong();
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		if(dsMaKhuyenMai != null) {
+			for (String ma : dsMaKhuyenMai) {
+			    cmbMaKhuyenMai.addItem(ma);
+			}
+		}
+		
+		// Nút áp dụng khuyến mãi
+		btnApDungKM = new JButton("Áp dụng");
+		btnApDungKM.setBounds(360, yPos, 80, 25);
+		btnApDungKM.setBackground(new Color(70, 130, 180));
+		btnApDungKM.setForeground(Color.WHITE);
+		add(btnApDungKM);
+		// Nút refresh
+		btnRefresh = new JButton("Làm Mới");
+		btnRefresh.setBounds(450, yPos, 90, 25);
+		btnRefresh.setBackground(new Color(70, 130, 180));
+		btnRefresh.setForeground(Color.WHITE);
+		add(btnRefresh);
+		// Thêm phần nhập mã khuyến mãi
+		yPos += 30;
+		JLabel lblPhuThu = new JLabel("Phụ thu:"); 
+		lblPhuThu.setBounds(50, yPos, 100, 20);
+		add(lblPhuThu);
+
+		cmbPhuThu = new JComboBox<>();
+		cmbPhuThu.setBounds(150, yPos, 200, 25);
+		add(cmbPhuThu);
+		
+		// Nút thêm phụ thu mãi
+		btnThemPhuThu = new JButton("Thêm");
+		btnThemPhuThu.setBounds(360, yPos, 70, 25);
+		btnThemPhuThu.setBackground(new Color(70, 130, 180));
+		btnThemPhuThu.setForeground(Color.WHITE);
+		add(btnThemPhuThu);
+		
+		// Nút thêm phụ thu mãi
+		btnThemMoiPhuThu = new JButton("Thêm mới");
+		btnThemMoiPhuThu.setBounds(440, yPos, 95, 25);
+		btnThemMoiPhuThu.setBackground(new Color(70, 130, 180));
+		btnThemMoiPhuThu.setForeground(Color.WHITE);
+		add(btnThemMoiPhuThu);
+		
+		// Tạo popup menu
+        popupMenu = new JPopupMenu();
+        JPanel panel = new JPanel(new GridLayout(3, 2, 5, 5));
+
+        JLabel lblTen = new JLabel("Tên phụ thu:");
+        JTextField txtTen = new JTextField(15);
+
+        JLabel lblGia = new JLabel("Giá phụ thu:");
+        JTextField txtGia = new JTextField(15);
+
+        JButton btnXacNhan = new JButton("Xác nhận");
+        panel.add(lblTen);
+        panel.add(txtTen);
+        panel.add(lblGia);
+        panel.add(txtGia);
+        panel.add(new JLabel()); // trống
+        panel.add(btnXacNhan);
+
+        popupMenu.add(panel);
+
+		// FORMAT NGÀY GIỜ
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+		// PARSE ngày đến và ngày trả
+		LocalDateTime ngayDen_time = LocalDateTime.parse(ngayDen, formatter);
+		LocalDateTime ngayTra_time = LocalDateTime.parse(ngayDi, formatter);
+
+		thoiGianO = ChronoUnit.DAYS.between(ngayDen_time.toLocalDate(), ngayTra_time.toLocalDate());
+		
+		// ======= TÍNH PHỤ THU CHECK-IN SỚM =======
+		LocalDateTime noonCheckIn = ngayDen_time.toLocalDate().atTime(12, 0);
+		phuThuCheckInSom = 0;
+		tenPhuThu="";
+		
+		if (ngayDen_time.isBefore(noonCheckIn)) {
+		    Duration duration = Duration.between(ngayDen_time, noonCheckIn);
+		    long soGioPhuThu = duration.toHours();
+		    if (duration.toMinutes() % 60 != 0) {
+		        soGioPhuThu++;
+		    }
+		    phuThuCheckInSom = soGioPhuThu * 50000;
+		    if (phuThuCheckInSom > 0) {
+		        cmbPhuThu.addItem(("Check-in sớm: " + String.format("%,.0f", phuThuCheckInSom) + " VND").replace(",", "."));
+		    }
+		}
+		// ======= TÍNH PHỤ THU CHECK-OUT SỚM =======
+//		phuThuCheckOutSom = 0;
+//		if (LocalDate.now().isBefore(ngayTra_time.toLocalDate())) {
+//			soNgayCheckOutSom = ChronoUnit.DAYS.between(LocalDate.now(), ngayTra_time.toLocalDate());
+//			phuThuCheckOutSom = hoaDon.getPhieuDatPhong().tinhTienPhong() * 0.5f * soNgayCheckOutSom;
+//	        cmbPhuThu.addItem(("Check-out sớm: " + String.format("%,.0f", phuThuCheckOutSom) + " VND").replace(",", "."));
+//		}
+		// ======= TÍNH PHỤ THU CHECK-OUT TRỄ =======
+		LocalDateTime noonCheckOut = ngayTra_time.toLocalDate().atTime(12, 0);
+		phuThuCheckOutTre = 0;
+		if (ngayTra_time.isAfter(noonCheckOut)) {
+		    if (ngayTra_time.isBefore(ngayTra_time.toLocalDate().atTime(15, 0))) {
+		        phuThuCheckOutTre = hoaDon.getPhieuDatPhong().tinhTienPhong() * 0.3;
+		        cmbPhuThu.addItem(("Check-out trễ (12h-15h): " + String.format("%,.0f", phuThuCheckOutTre) + " VND").replace(",", "."));
+		    } else if (ngayTra_time.isBefore(ngayTra_time.toLocalDate().atTime(18, 0))) {
+		        phuThuCheckOutTre = hoaDon.getPhieuDatPhong().tinhTienPhong() * 0.5;
+		        cmbPhuThu.addItem(("Check-out trễ (15h-18h): " + String.format("%,.0f", phuThuCheckOutTre) + " VND").replace(",", "."));
+		    } else {
+		        phuThuCheckOutTre = hoaDon.getPhieuDatPhong().tinhTienPhong();
+		        cmbPhuThu.addItem(("Check-out trễ sau 18h: " + String.format("%,.0f", phuThuCheckOutTre) + " VND").replace(",", "."));
+		    }
+		}
+		
+		//
+		phuThuTreEm = 0;
+		if(hoaDon.getPhieuDatPhong().getSoTreEm()>0) {
+			cmbPhuThu.addItem("Trẻ em đi cùng: " + hoaDon.getPhieuDatPhong().getSoTreEm());
+			phuThuTreEm = 100000;
+		}
+		
+		// Bảng dịch vụ (giống như trong hình)
+		yPos += 40;
+		String[] columnNames = { "STT", "Các chi tiêu", "Số lượng", "Thành tiền" };
+		model = new DefaultTableModel(columnNames, 0) {
+			@Override
+			public boolean isCellEditable(int row, int column) {
+				return false;
+			}
+		};
+
+		JTable dichVuTable = new JTable(model);
+		dichVuTable.setRowHeight(25);
+		dichVuTable.getColumnModel().getColumn(0).setMaxWidth(30);
+		dichVuTable.getColumnModel().getColumn(2).setMaxWidth(70);
+		dichVuTable.getColumnModel().getColumn(1).setMaxWidth(225);
+		dichVuTable.getColumnModel().getColumn(3).setMaxWidth(100);
+
+
+		// Thiết lập màu cho bảng
+		dichVuTable.setBackground(Color.WHITE);
+		dichVuTable.setForeground(Color.BLACK);
+		dichVuTable.setGridColor(Color.LIGHT_GRAY);
+
+		// Thiết lập màu cho header
+		JTableHeader header = dichVuTable.getTableHeader();
+		header.setBackground(new Color(70, 130, 180));
+		header.setForeground(Color.WHITE);
+		header.setFont(new Font("Arial", Font.BOLD, 12));
+
+		JScrollPane tableScrollPane = new JScrollPane(dichVuTable);
+		tableScrollPane.setBounds(50, yPos, 425, 150);
+		add(tableScrollPane);
+		// thêm data
+		loadData(hoaDon);
+
+		// Tổng tiền phòng và dịch vụ
+		yPos += 150;
+		tongTienPhong_DichVu = new JLabel("Tổng tiền phòng và dịch vụ:");
+		tongTienPhong_DichVu.setBounds(50, yPos, labelWidth, 20);
+		tongTienPhong_DichVu.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienPhong_DichVu);
+
+		TongtienPhong = hoaDon.getPhieuDatPhong().tinhTongTienPhong();
+		TongtienDichVu = hoaDon.getPhieuDatPhong().tinhTongTienDichVu();
+		tongTienPhong_DichVuValue = new JLabel(
+				String.format("%,.0f VND", TongtienPhong + TongtienDichVu).replace(",", "."));
+
+		tongTienPhong_DichVuValue.setBounds(220, yPos, valueWidth, 20);
+		tongTienPhong_DichVuValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienPhong_DichVuValue);
+
+		//TienPhuThu
+		lbTongTienPhuThu = new JLabel("Tổng tiền phụ thu:");
+		lbTongTienPhuThu.setBounds(320, yPos, labelWidth, 20);
+		lbTongTienPhuThu.setFont(new Font("Arial", Font.BOLD, 12));
+		add(lbTongTienPhuThu);
+
+		lbTongPhuThuValue = new JLabel(
+				String.format("%,.0f VND", TongPhuThuTruocDo).replace(",", "."));
+
+		lbTongPhuThuValue.setBounds(430, yPos, valueWidth, 20);
+		lbTongPhuThuValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(lbTongPhuThuValue);
+
+		
+		// Tổng tiền thuế
+		yPos += 20;
+		tongTienThueLabel = new JLabel("Tổng tiền thuế:");
+		tongTienThueLabel.setBounds(50, yPos, labelWidth, 20);
+		tongTienThueLabel.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienThueLabel);
+
+		double tienThue = (TongtienPhong + TongtienDichVu + TongPhuThu + TongPhuThuTruocDo) * 0.1 + (TongtienDichVu + TongtienPhong) * 0.05;
+		tongTienThueValue = new JLabel(
+				String.format("%,.0f VND", tienThue).replace(",", "."));
+		tongTienThueValue.setBounds(150, yPos, valueWidth, 20);
+		tongTienThueValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienThueValue);
+		
+		// Tổng tiền
+		tongTien = hoaDon.getThanhTien();
+		tongTienLabel = new JLabel("Tổng tiền:");
+		tongTienLabel.setBounds(320, yPos, labelWidth, 20);
+		tongTienLabel.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienLabel);
+
+		tongTienValue = new JLabel(String.format("%,.0f VND", tongTien).replace(",", "."));
+		tongTienValue.setBounds(430, yPos, valueWidth, 20);
+		tongTienValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienValue);
+		
+
+		// Tiền giảm giá
+		yPos += 20;
+		String tiLeGiamGia = hoaDon.getKhuyenMai() != null
+				? String.format(" (%,.0f", hoaDon.getKhuyenMai().getGiamGia()).replace(",", ".") + "%)": "";
+		tienGiamGiaLabel = new JLabel("Tiền giảm giá " + tiLeGiamGia + ":");
+		tienGiamGiaLabel.setBounds(50, yPos, labelWidth, 20);
+		tienGiamGiaLabel.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tienGiamGiaLabel);
+
+		if(tiLeGiamGia.isBlank()) {
+			tienGiamGiaValue = new JLabel(
+					String.format("%,.0f VND", TongTienGiamGia).replace(",", "."));
+		}else {
+			TongTienGiamGia = (TongtienPhong + TongtienDichVu)*hoaDon.getKhuyenMai().getGiamGia()/100;
+			tienGiamGiaValue = new JLabel(
+					String.format("%,.0f VND", TongTienGiamGia).replace(",", "."));
+		}
+		
+		tienGiamGiaValue.setBounds(175, yPos, valueWidth, 20);
+		tienGiamGiaValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tienGiamGiaValue);
+
+		// Tiền đặt cọc
+		tongTienDatCoc = hoaDon.getPhieuDatPhong().tinhTongTienCoc();
+		tongTienCocLabel = new JLabel("Tiền đặt cọc:");
+		tongTienCocLabel.setBounds(320, yPos, labelWidth, 20);
+		tongTienCocLabel.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienCocLabel);
+
+		tongTienCocValue = new JLabel(String.format("%,.0f VND", tongTienDatCoc).replace(",", "."));
+		tongTienCocValue.setBounds(430, yPos, valueWidth, 20);
+		tongTienCocValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienCocValue);
+		
+		// Tiền cần trả
+		yPos += 30;
+		tongTienTraLabel = new JLabel("Tiền cần trả:");
+		tongTienTraLabel.setBounds(200, yPos, labelWidth, 20);
+		tongTienTraLabel.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienTraLabel);
+
+		tongTienTraValue = new JLabel(String.format("%,.0f VND", tongTien - tongTienDatCoc).replace(",", "."));
+		tongTienTraValue.setBounds(275, yPos, valueWidth, 20);
+		tongTienTraValue.setFont(new Font("Arial", Font.BOLD, 12));
+		add(tongTienTraValue);
+
+		// Dòng kẻ ngang
+		yPos += 40;
+		JSeparator separator = new JSeparator();
+		separator.setBounds(50, yPos, 400, 1);
+		add(separator);
+
+		// Thông điệp cảm ơn
+		yPos += 10;
+		JLabel thankYouLabel = new JLabel("Chân thành cảm ơn quý khách");
+		thankYouLabel.setBounds(200, yPos, 250, 20);
+		thankYouLabel.setFont(new Font("Arial", Font.ITALIC, 12));
+		add(thankYouLabel);
+
+		// Nút Xác nhận (thay thế 2 nút In và Đóng)
+		xacNhanButton = new JButton("Xác nhận");
+		xacNhanButton.setBounds(150, yPos + 40, 100, 30);
+		xacNhanButton.setBackground(new Color(70, 130, 180));
+		xacNhanButton.setForeground(Color.WHITE);
+		xacNhanButton.setFont(new Font("Arial", Font.BOLD, 14));
+		xacNhanButton.setFocusPainted(false);
+		add(xacNhanButton);
+		// Nút Xác nhận (thay thế 2 nút In và Đóng)
+		btnHuy = new JButton("Hủy");
+		btnHuy.setBounds(300, yPos + 40, 100, 30);
+		btnHuy.setBackground(new Color(70, 130, 180));
+		btnHuy.setForeground(Color.WHITE);
+		btnHuy.setFont(new Font("Arial", Font.BOLD, 14));
+		btnHuy.setFocusPainted(false);
+		add(btnHuy);
+		
+		
+//---------------------------Listener----------------------------
+		// Sự kiện khi nhấn nút "Thêm phụ thu mới"
+		btnThemMoiPhuThu.addActionListener(e ->{
+            {
+                popupMenu.show(btnThemMoiPhuThu, -300, btnThemMoiPhuThu.getHeight());
             }
-        };
-
-        for (Object[] row : dichVuData) {
-            model.addRow(row);
-        }
-
-        JTable dichVuTable = new JTable(model);
-        dichVuTable.setRowHeight(25);
-        
-        // Thiết lập màu cho bảng
-        dichVuTable.setBackground(Color.WHITE);
-        dichVuTable.setForeground(Color.BLACK);
-        dichVuTable.setGridColor(Color.LIGHT_GRAY);
-        
-        // Thiết lập màu cho header
-        JTableHeader header = dichVuTable.getTableHeader();
-        header.setBackground(new Color(70, 130, 180));
-        header.setForeground(Color.WHITE);
-        header.setFont(new Font("Arial", Font.BOLD, 12));
-
-        JScrollPane tableScrollPane = new JScrollPane(dichVuTable);
-        tableScrollPane.setBounds(50, yPos, 500, 100);
-        add(tableScrollPane);
-
-        // Tổng tiền
-        yPos += 120;
-        JLabel tongTienLabel = new JLabel("Tổng Tiền:");
-        tongTienLabel.setBounds(50, yPos, labelWidth, 20);
-        tongTienLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        add(tongTienLabel);
-        
-        JLabel tongTienValue = new JLabel(tongTien + " VND");
-        tongTienValue.setBounds(150, yPos, valueWidth, 20);
-        tongTienValue.setFont(new Font("Arial", Font.BOLD, 14));
-        add(tongTienValue);
-
-        // Dòng kẻ ngang
-        yPos += 40;
-        JSeparator separator = new JSeparator();
-        separator.setBounds(50, yPos, 500, 1);
-        add(separator);
-
-        // Thông điệp cảm ơn
-        yPos += 10;
-        JLabel thankYouLabel = new JLabel("Chân thành cảm ơn quý khách");
-        thankYouLabel.setBounds(200, yPos, 250, 20);
-        thankYouLabel.setFont(new Font("Arial", Font.ITALIC, 12));
-        add(thankYouLabel);
-
-        // Nút Xác nhận (thay thế 2 nút In và Đóng)
-        JButton xacNhanButton = new JButton("Xác nhận");
-        xacNhanButton.setBounds(225, yPos + 40, 150, 30);
-        xacNhanButton.setBackground(new Color(70, 130, 180));
-        xacNhanButton.setForeground(Color.WHITE);
-        xacNhanButton.setFont(new Font("Arial", Font.BOLD, 14));
-        xacNhanButton.setFocusPainted(false);
-        add(xacNhanButton);
-
-        // Xử lý sự kiện cho nút Xác nhận
-        xacNhanButton.addActionListener(e -> {
-            JOptionPane.showMessageDialog(PhieuThanhToan.this, 
-                "Đã xác nhận thanh toán thành công!", 
-                "Thông báo", 
-                JOptionPane.INFORMATION_MESSAGE);
-            dispose();
         });
 
-        // Cấu hình hiển thị
-        setLocationRelativeTo(null);
-        setVisible(true);
-    }
+        // Sự kiện khi xác nhận thêm phụ thu mới
+        btnXacNhan.addActionListener(e-> {
+            {
+                String ten = txtTen.getText().trim();
+                String giaStr = txtGia.getText().trim();
 
-    public static void main(String[] args) {
-        // Dữ liệu mẫu để test (giống như trong hình)
-        String maHoaDon = "HD001";
-        String ngayLap = "15/04/2023";
-        String nhanVien = "Nguyễn Văn A";
-        String khachHang = "Trần Thị B";
-        String tongTien = "30.000.000";
+                if (ten.isEmpty() || giaStr.isEmpty()) {
+                    JOptionPane.showMessageDialog(null, "Vui lòng nhập đầy đủ thông tin!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                try {
+                    double gia = Double.parseDouble(giaStr);
+                    // TODO: thêm vào danh sách, bảng, hoặc xử lý dữ liệu ở đây
+                    JOptionPane.showMessageDialog(null, "Đã thêm phụ thu: " + ten + " - " + gia + " VNĐ");
+                    // STT dựa vào số dòng hiện tại
+            	    int stt = model.getRowCount() + 1;
+            	    model.addRow(new Object[] {
+            	        stt,
+            	        ten,
+            	        "",
+            	        String.format("%,.0f VND", gia).replace(",", ".")
+            	    });
+            	    dsPhuThu.add(new PhuThu("", ten, gia, hoaDon)) ;
+            	    //cập nhật lại thông tin về tiền
+            	    TongPhuThu += gia;
+            	    lbTongPhuThuValue.setText(String.format("%,.0f VND", TongPhuThu + TongPhuThuTruocDo).replace(",", "."));
+            	    capNhatGiaTriHoaDon(hoaDon);	
+                    popupMenu.setVisible(false); // Ẩn popup
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(null, "Giá phụ thu phải là số!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
         
-        Object[][] dichVuData = {
-            {"1", "Tổng thống", "12h 30/12/2025 to 12h 3/4/2025", "30.000.000", "10%", "vnd"}
-        };
+		// Xử lý sự kiện cho nút Xác nhận cho hóa đơn
+		xacNhanButton.addActionListener(e -> {
+			try {
+				if(dsPhuThu.size()>0) {
+					for(int i = 0; i < dsPhuThu.size(); i++) {
+						dsPhuThu.get(i).setMaPhuThu(new DAO_PhuThu().generateMaPhuThu());
+						new DAO_PhuThu().insertPhuThu(dsPhuThu.get(i));
+					}
+				}
+				
+				//  Cập nhật trạng thái hóa đơn thành "Đã thanh toán"
+				hoaDon.setTrangThai("1");
 
-        SwingUtilities.invokeLater(() -> 
-            new PhieuThanhToan(maHoaDon, ngayLap, nhanVien, khachHang, 
-                              dichVuData, tongTien));
-    }
+				//  Cập nhật ngày thanh toán (nếu cần)
+				hoaDon.setNgayLapHoaDon(LocalDateTime.now());
+				//  Cập nhật vào CSDL
+				boolean capNhat = new DAO_HoaDon().capNhatHoaDon(hoaDon);
+
+				if (capNhat) {
+					//  Thông báo thành công
+					JOptionPane.showMessageDialog(PhieuThanhToan.this,
+							"Đã xác nhận thanh toán thành công!\nMã hóa đơn: " + hoaDon.getMaHD(), "Thông báo",
+							JOptionPane.INFORMATION_MESSAGE);
+
+					// Hiển thị tùy chọn in hóa đơn
+					int printOption = JOptionPane.showConfirmDialog(PhieuThanhToan.this,
+							"Bạn có muốn in hóa đơn không?", "In hóa đơn", JOptionPane.YES_NO_OPTION);
+
+					if (printOption == JOptionPane.YES_OPTION) {
+						new InHoaDon(hoaDon).setVisible(true);
+					}
+					
+					dispose();
+				} else {
+					JOptionPane.showMessageDialog(PhieuThanhToan.this, "Cập nhật hóa đơn thất bại", "Lỗi",
+							JOptionPane.ERROR_MESSAGE);
+				}
+			} catch (SQLException ex) {
+				ex.printStackTrace();
+				JOptionPane.showMessageDialog(PhieuThanhToan.this,
+						"Lỗi hệ thống khi cập nhật hóa đơn: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+			}
+		});
+
+		btnHuy.addActionListener(e -> {
+			dispose();
+		});
+
+		btnRefresh.addActionListener(e->{
+			model.setRowCount(0);
+			TongPhuThu = 0;
+			dsPhuThu.clear();
+			loadData(hoaDon);
+			capNhatGiaTriHoaDon(hoaDon);	
+		});
+		
+		// Xử lý sự kiện khi nhấn nút áp dụng
+		btnApDungKM.addActionListener(e -> apDungKhuyenMai(hoaDon));
+		btnThemPhuThu.addActionListener(e -> themPhuThuVaoTable(hoaDon));
+	}
+
+	private void loadData(HoaDon hoaDon) {
+		// Lấy danh sách chi tiết phòng
+		try {
+			dsChiTietPhong = new DAO_ChiTietPhieuDatPhong().getChiTietTheoPhieuDatPhong(hoaDon.getPhieuDatPhong().getMaPhieuDatPhong());
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		List<Object[]> dsDichVu = null;
+		dsDichVu = new DAO_ChiTietDichVu().layThongTinDichVuTheoPhieu(hoaDon.getPhieuDatPhong().getMaPhieuDatPhong());
+		// Lấy danh sách phụ thu đã tạo cho hóa đơn
+		try {
+			dsPhuThuCu = new DAO_PhuThu().getPhuThuTheoHoaDon(hoaDon.getMaHD());
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		List<ChiTietComBo> dsComboDichVu = new DAO_ChiTietComBo().getChiTietComboTheoMaPhieu(hoaDon.getPhieuDatPhong().getMaPhieuDatPhong());
+		
+		int stt = 1;
+
+		// Thêm thông tin phòng vào bảng
+		if (dsChiTietPhong != null && dsChiTietPhong.size() > 0) {
+			for (ChiTietPhieuDatPhong ctpdp : dsChiTietPhong) {
+				// Tính số ngày thuê
+				long soDem = ctpdp.tinhDemO();
+				// Lấy thông tin phòng
+				Phong phong = ctpdp.getPhong();
+				double giaPhong = phong.getLoaiPhong().getGiaPhong();
+				double thanhTien = giaPhong * soDem;
+
+				Object[] row = { stt++, phong.getTenPhong() + " (" + phong.getLoaiPhong().getTenLoaiPhong() + ")",
+						soDem + " đêm", String.format("%,.0f VND", thanhTien).replace(",", ".") };
+				model.addRow(row);
+			}
+		}
+
+		// Thêm thông tin dịch vụ vào bảng
+		if (dsDichVu != null && dsDichVu.size() > 0) {
+			for (Object[] dv : dsDichVu) {
+				
+				Object[] row = { stt++, dv[1].toString(), dv[2].toString(),
+						 String.format("%,.0f VND",dv[3])};
+				model.addRow(row);
+			}
+		}
+		
+		// Thêm thông tin combo vào bảng
+		if (dsComboDichVu != null && dsComboDichVu.size() > 0) {
+			for (ChiTietComBo ctcb : dsComboDichVu) {
+				
+				Object[] row = { stt++, ctcb.getComBoDichVu().getTenComBo(), ctcb.getSoLuong()
+						, String.format("%,.0f VND", ctcb.getSoLuong()* ctcb.getComBoDichVu().getGiaTien()).replace(",", ".")};
+				model.addRow(row);
+			}
+		}
+		
+		// thêm phụ thu đã tạo vào bảng
+		if (dsPhuThuCu != null && dsPhuThuCu.size() > 0) {
+			for (PhuThu phuThu : dsPhuThuCu) {
+				
+				Object[] row = { stt++, phuThu.getTenPhuThu(), 
+						"" ,String.format("%,.0f VND", phuThu.getTienPhuThu()).replace(",", ".")};
+				model.addRow(row);
+				//
+				TongPhuThuTruocDo += phuThu.getTienPhuThu();
+			}
+		}
+	}
+	
+	public void themPhuThuVaoTable(HoaDon hoaDon) {
+	    String loaiPhuThu = (String) cmbPhuThu.getSelectedItem();
+	    if (loaiPhuThu == null || loaiPhuThu.isEmpty()) {
+	        JOptionPane.showMessageDialog(null, "Vui lòng chọn loại phụ thu.");
+	        return;
+	    }
+
+	    // ❗ Kiểm tra trùng tên phụ thu trong bảng
+	    for (int i = 0; i < model.getRowCount(); i++) {
+	        String tenPhuThuTrongTable = (String) model.getValueAt(i, 1); // Cột 1: Tên phòng/Dịch vụ
+	        if (loaiPhuThu.contains(tenPhuThuTrongTable)) {
+	            JOptionPane.showMessageDialog(null, "Phụ thu này đã được thêm trước đó.");
+	            return;
+	        }
+	    }
+
+		double thanhTien = 0;
+		if (loaiPhuThu.contains("Check-in")) {
+			tenPhuThu = "Check-in sớm";
+			soLuong = dsChiTietPhong.size();
+			thanhTien = phuThuCheckInSom * soLuong; // Đã tính trước
+		} else if (loaiPhuThu.contains("Check-out trễ")) {
+			tenPhuThu = "Check-out trễ";
+			thanhTien = phuThuCheckOutTre;
+		} else if (loaiPhuThu.contains("Check-out sớm")) {
+			tenPhuThu = "Check-out sớm";
+			thanhTien = phuThuCheckOutSom;
+		} else if (loaiPhuThu.contains("em")) {
+			tenPhuThu = "Trẻ em đi cùng";
+			soLuong = hoaDon.getPhieuDatPhong().getSoTreEm();
+			thanhTien = phuThuTreEm * soLuong * thoiGianO;
+		}
+	    // Có thể xử lý thêm loại phụ thu khác ở đây
+
+	    // STT dựa vào số dòng hiện tại
+	    int stt = model.getRowCount() + 1;
+	    model.addRow(new Object[] {
+	        stt,
+	        tenPhuThu,
+	        "",
+	        String.format("%,.0f VND", thanhTien).replace(",", ".")
+	    });
+	    dsPhuThu.add(new PhuThu("", tenPhuThu, thanhTien, hoaDon)) ;
+	    //cập nhật lại thông tin về tiền
+	    TongPhuThu += thanhTien;
+	    lbTongPhuThuValue.setText(String.format("%,.0f VND", TongPhuThu + TongPhuThuTruocDo).replace(",", "."));
+	    capNhatGiaTriHoaDon(hoaDon);	
+	}
+
+	private void apDungKhuyenMai(HoaDon hoaDon) {
+		String maKM = cmbMaKhuyenMai.getSelectedItem().toString();
+		if(maKM.equalsIgnoreCase("Xóa khuyến mãi")) {
+			
+		}
+		if (maKM.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "Vui lòng nhập mã khuyến mãi", "Thông báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		DAO_KhuyenMai daoKM = new DAO_KhuyenMai();
+		try {
+			khuyenMaiApDung = daoKM.timKhuyenMaiTheoMa(maKM);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		if (khuyenMaiApDung == null) {
+			JOptionPane.showMessageDialog(this, "Mã khuyến mãi không hợp lệ", "Thông báo", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		if (khuyenMaiApDung.getTrangThai().equals("0")) {
+			JOptionPane.showMessageDialog(this, "Mã khuyến mãi không còn hiệu lực", "Thông báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		if (hoaDon.getKhuyenMai() != null && !hoaDon.getKhuyenMai().getMaKhuyenMai().equalsIgnoreCase(maKM)) {
+			int option = JOptionPane.showConfirmDialog(this,
+					"Bạn đang sử dụng mã giảm giá. Có chắc muốn đổi qua mã giảm giá khác?", "Xác nhận gia hạn",
+					JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+			if (option == JOptionPane.NO_OPTION) {
+				return;
+			}
+		}
+
+		// Cập nhật lại hóa đơn
+		hoaDon.setKhuyenMai(khuyenMaiApDung);
+		hoaDon.setThanhTien(hoaDon.getThanhTien()); // Cộng thêm thuế
+
+		// Hiển thị thông báo thành công
+		JOptionPane.showMessageDialog(this,
+				"Áp dụng khuyến mãi thành công!\nGiảm giá: " + khuyenMaiApDung.getGiamGia() + "%", "Thông báo",
+				JOptionPane.INFORMATION_MESSAGE);
+
+		// Cập nhật lại giao diện
+		capNhatGiaTriHoaDon(hoaDon);
+	}
+
+	private void capNhatGiaTriHoaDon(HoaDon hoaDon) {
+		// Cập nhật lại các giá trị tiền trên giao diện
+		tongTienPhong_DichVuValue.setText(String.format("%,.0f VND", TongtienPhong + TongtienDichVu).replace(",", "."));
+
+		double tienThue = (TongtienPhong + TongtienDichVu + TongPhuThu + TongPhuThuTruocDo) * 0.1 + (TongtienDichVu + TongtienDichVu) * 0.05;
+		tongTienThueValue.setText(String.format("%,.0f VND", tienThue).replace(",", "."));
+		
+		String tiLeGiamGia = hoaDon.getKhuyenMai() != null
+				? String.format(" (%,.0f", hoaDon.getKhuyenMai().getGiamGia()).replace(",", ".") + "%)"
+				: "";
+		tienGiamGiaLabel.setText("Tiền giảm giá " + tiLeGiamGia + ":");
+		if(tiLeGiamGia.isBlank()) {
+			tienGiamGiaValue.setText(String.format("%,.0f VND", TongTienGiamGia).replace(",", "."));
+		}else {
+			TongTienGiamGia = (TongtienPhong + TongtienDichVu)*hoaDon.getKhuyenMai().getGiamGia()/100;
+			tienGiamGiaValue.setText(String.format("%,.0f VND", TongTienGiamGia).replace(",", "."));
+		}
+		
+		lbTongPhuThuValue.setText(String.format("%,.0f VND", TongPhuThu + TongPhuThuTruocDo).replace(",", "."));
+		tongTienValue.setText(String.format("%,.0f VND", hoaDon.tinhThanhTien() + TongPhuThu * 1.1).replace(",", "."));
+		tongTienTraValue.setText(String.format("%,.0f VND", hoaDon.getThanhTien() + TongPhuThu * 1.1 - tongTienDatCoc)
+				.replace(",", "."));
+	}
+
+	public static void main(String[] args) {
+		SwingUtilities.invokeLater(() -> {
+			HoaDon hd = null;
+			try {
+				hd = new DAO_HoaDon().getHoaDonTheoMaPhieuDatPhong("SP100016");
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			if(hd == null) {
+				JOptionPane.showMessageDialog(null,
+						"Hóa đơn không tồn tại", "Thông báo",
+						JOptionPane.INFORMATION_MESSAGE);
+				return;
+			}
+			List<PhuThu> dsPT = null;
+			try {
+				 dsPT = new DAO_PhuThu().getPhuThuTheoHoaDon(hd.getMaHD());
+				 if(dsPT == null) {
+					 JOptionPane.showMessageDialog(null,
+								"Phụ thu không tồn tại", "Thông báo",
+								JOptionPane.INFORMATION_MESSAGE);
+						return;
+				 }
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			new PhieuThanhToan(hd, "12/05/2025 01:13", "16/05/2025 17:44").setVisible(true);
+		});
+	}
 }

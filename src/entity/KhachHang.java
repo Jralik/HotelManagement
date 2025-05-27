@@ -53,9 +53,9 @@ public class KhachHang {
 	    }
 
 	    public void setSoCMND_Visa(String soCMND_Visa) {
-	        if (soCMND_Visa == null || !soCMND_Visa.matches("^\\d{9,12}$")) {
-	            throw new IllegalArgumentException("Số căn cước công dân không hợp lệ");
-	        }
+	    	if (soCMND_Visa == null || !soCMND_Visa.matches("^[A-Z0-9]{6,15}$")) {
+	    	    throw new IllegalArgumentException("Số CMND hoặc hộ chiếu không hợp lệ");
+	    	}
 	        this.soCMND_Visa = soCMND_Visa;
 	    }
 

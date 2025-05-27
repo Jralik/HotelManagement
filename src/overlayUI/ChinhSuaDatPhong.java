@@ -24,7 +24,7 @@ public class ChinhSuaDatPhong extends JFrame {
     public ChinhSuaDatPhong() {
         setTitle("Thông tin đặt phòng");
         setSize(950, 450);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel panel = new JPanel();

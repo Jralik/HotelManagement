@@ -1,228 +1,170 @@
 package overlayUI;
 
+import dao.DAO_DichVu;
+import entity.DichVu;
+
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class ChinhSuaDichVu extends JFrame {
 
-    private JTextField maDichVuField, tenDichVuField, moTaField, giaDichVuField;
-    private JButton generateButton, saveButton, cancelButton;
-    private int currentServiceId = 1;
+    private final JTextField maDichVuField = new JTextField();
+    private final JTextField tenDichVuField = new JTextField();
+    private final JTextField moTaField = new JTextField();
+    private final JTextField giaDichVuField = new JTextField();
+    private final JButton saveButton = new JButton("Lưu");
+    private final JButton cancelButton = new JButton("Đóng");
 
-    public ChinhSuaDichVu() {
-        setTitle("CHỈNH SỬA DỊCH VỤ");
-        setSize(600, 700);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    private final DAO_DichVu dao = new DAO_DichVu();
+    private final DichVu original;
+    private final JComboBox<String> comboBox;
+
+    public ChinhSuaDichVu(DichVu dv) {
+        this.original = dv;
+
+        setTitle("");
+        setSize(400, 550);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(null);
         setResizable(false);
-        setVisible(true);
-
-        // Panel chính
-        JPanel mainPanel = new JPanel();
-        mainPanel.setLayout(null);
-        mainPanel.setBackground(Color.WHITE);
-        mainPanel.setBounds(0, 0, 600, 700);
-        add(mainPanel);
-
-        // Logo
         try {
-            ImageIcon originalIcon = new ImageIcon("img\\nenMLN.png");
-            Image scaledImage = originalIcon.getImage().getScaledInstance(600, 180, Image.SCALE_SMOOTH);
-            ImageIcon scaledIcon = new ImageIcon(scaledImage);
-            JLabel logoLabel = new JLabel(scaledIcon);
-            logoLabel.setBounds(0, 0, 600, 180);
-            mainPanel.add(logoLabel);
+    	    ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+    	    setIconImage(icon.getImage());
+    	} catch (Exception e) {
+    	    e.printStackTrace();
+    	}
+
+        JPanel panel = new JPanel(null);
+        panel.setBackground(Color.WHITE);
+        panel.setBounds(0, 0, 400, 550);
+        add(panel);
+
+        // Logo (tuỳ chọn, có thể bỏ nếu muốn)
+        try {
+            ImageIcon icon = new ImageIcon("img/nenMLN.png");
+            Image img = icon.getImage().getScaledInstance(400, 120, Image.SCALE_SMOOTH);
+            JLabel lbl = new JLabel(new ImageIcon(img));
+            lbl.setBounds(0, 0, 400, 120);
+            panel.add(lbl);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Không tìm thấy file ảnh logo", "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
 
         // Tiêu đề
-        JLabel titleLabel = new JLabel("CHỈNH SỬA DỊCH VỤ");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
-        titleLabel.setBounds(0, 190, 600, 30);
-        titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        mainPanel.add(titleLabel);
+        JLabel title = new JLabel("Chỉnh sửa dịch vụ", SwingConstants.CENTER);
+        title.setFont(new Font("Arial", Font.BOLD, 20));
+        title.setBounds(0, 130, 400, 30);
+        panel.add(title);
 
-        // Trường Mã dịch vụ
-        JLabel maDichVuLabel = new JLabel("Mã dịch vụ");
-        maDichVuLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        maDichVuLabel.setBounds(60, 230, 480, 20);
-        mainPanel.add(maDichVuLabel);
-
-        maDichVuField = new JTextField(generateServiceCode());
-        maDichVuField.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        maDichVuField.setBounds(60, 255, 350, 25);
+        // Mã DV
+        panel.add(createLabel("Mã dịch vụ *", 30, 170));
+        maDichVuField.setBounds(30, 190, 330, 25);
         maDichVuField.setEditable(false);
-        mainPanel.add(maDichVuField);
+        maDichVuField.setToolTipText("Mã không thể sửa");
+        panel.add(maDichVuField);
 
-        // Nút sinh mã
-        generateButton = new JButton("Tạo mã");
-        generateButton.setBounds(420, 255, 120, 25);
-        generateButton.setFont(new Font("Arial", Font.BOLD, 12));
-        generateButton.setForeground(Color.WHITE);
-        generateButton.setBackground(new Color(70, 130, 180));
-        generateButton.setFocusPainted(false);
-        generateButton.setBorder(BorderFactory.createLineBorder(new Color(70, 130, 180), 1, true));
-        mainPanel.add(generateButton);
+        // Tên DV
+        panel.add(createLabel("Tên dịch vụ *", 30, 220));
+        tenDichVuField.setBounds(30, 240, 330, 25);
+        panel.add(tenDichVuField);
 
-        // Trường Tên dịch vụ
-        JLabel tenDichVuLabel = new JLabel("Tên dịch vụ *");
-        tenDichVuLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        tenDichVuLabel.setBounds(60, 290, 480, 20);
-        mainPanel.add(tenDichVuLabel);
+        // Mô tả
+        panel.add(createLabel("Mô tả *", 30, 270));
+        moTaField.setBounds(30, 290, 330, 25);
+        panel.add(moTaField);
 
-        tenDichVuField = new JTextField();
-        tenDichVuField.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        tenDichVuField.setBounds(60, 315, 480, 25);
-        mainPanel.add(tenDichVuField);
+        // Giá DV
+        panel.add(createLabel("Giá dịch vụ *", 30, 320));
+        giaDichVuField.setBounds(30, 340, 330, 25);
+        panel.add(giaDichVuField);
 
-        // Trường Mô tả
-        JLabel moTaLabel = new JLabel("Mô tả *");
-        moTaLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        moTaLabel.setBounds(60, 350, 480, 20);
-        mainPanel.add(moTaLabel);
+        // Trạng thái
+        panel.add(createLabel("Trạng thái *", 30, 370));
+        String[] trangThaiOptions = {"Đang hoạt động", "Không còn hoạt động"};
+        comboBox = new JComboBox<>(trangThaiOptions);
+        comboBox.setBounds(30, 390, 330, 25);
+        panel.add(comboBox);
 
-        moTaField = new JTextField();
-        moTaField.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        moTaField.setBounds(60, 375, 480, 25);
-        mainPanel.add(moTaField);
-
-        // Trường Giá dịch vụ
-        JLabel giaDichVuLabel = new JLabel("Giá dịch vụ *");
-        giaDichVuLabel.setFont(new Font("Times New Roman", Font.BOLD, 16));
-        giaDichVuLabel.setBounds(60, 410, 480, 20);
-        mainPanel.add(giaDichVuLabel);
-
-        giaDichVuField = new JTextField();
-        giaDichVuField.setFont(new Font("Times New Roman", Font.PLAIN, 16));
-        giaDichVuField.setBounds(60, 435, 480, 25);
-        mainPanel.add(giaDichVuField);
-
-        // Nút Lưu
-        saveButton = new JButton("Chỉnh sửa");
-        saveButton.setBounds(170, 490, 130, 35);
-        saveButton.setFont(new Font("Arial", Font.BOLD, 13));
+        // Buttons
+        saveButton.setBounds(80, 440, 100, 35);
+        saveButton.setBackground(new Color(50, 205, 50));
         saveButton.setForeground(Color.WHITE);
-        saveButton.setBackground(new Color(150, 100, 170));
-        saveButton.setFocusPainted(false);
-        saveButton.setBorder(BorderFactory.createLineBorder(new Color(70, 130, 180), 1, true));
-        mainPanel.add(saveButton);
+        panel.add(saveButton);
 
-        // Nút Hủy
-        cancelButton = new JButton("Đóng");
-        cancelButton.setBounds(310, 490, 130, 35);
-        cancelButton.setFont(new Font("Arial", Font.BOLD, 13));
+        cancelButton.setBounds(210, 440, 100, 35);
+        cancelButton.setBackground(new Color(220, 20, 60));
         cancelButton.setForeground(Color.WHITE);
-        cancelButton.setBackground(new Color(255, 0, 0));
-        cancelButton.setFocusPainted(false);
-        cancelButton.setBorder(BorderFactory.createLineBorder(new Color(255, 0, 0), 1, true));
-        mainPanel.add(cancelButton);
+        panel.add(cancelButton);
 
-        // Xử lý sự kiện
-        setupEventHandlers();
+        fillData(dv);
+        setupActions();
+        setVisible(true);
     }
 
-    private void setupEventHandlers() {
-        // Sự kiện nút Tạo mã
-        generateButton.addActionListener(e -> {
-            currentServiceId++; // Tăng ID dịch vụ
-            maDichVuField.setText(generateServiceCode()); // Tạo mã mới
-        });
+    private JLabel createLabel(String text, int x, int y) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Times New Roman", Font.BOLD, 14));
+        l.setBounds(x, y, 330, 20);
+        return l;
+    }
 
-        // Sự kiện nút Lưu
+    private void fillData(DichVu dv) {
+        maDichVuField.setText(dv.getMaDichVu());
+        tenDichVuField.setText(dv.getTenDichVu());
+        moTaField.setText(dv.getMota());
+        giaDichVuField.setText(String.valueOf((int) dv.getGiaDichVu()));
+        comboBox.setSelectedItem(dv.getTrangThai() ? "Đang hoạt động" : "Không còn hoạt động");
+    }
+
+    private void setupActions() {
         saveButton.addActionListener(e -> {
             try {
-                String maDichVu = maDichVuField.getText().trim();
-                String tenDichVu = tenDichVuField.getText().trim();
+                String ten = tenDichVuField.getText().trim();
                 String moTa = moTaField.getText().trim();
-                String giaText = giaDichVuField.getText().trim();
+                String giaTxt = giaDichVuField.getText().trim();
+                String trangThaiStr = (String) comboBox.getSelectedItem();
 
-                // Validate dữ liệu
-                if (!maDichVu.matches("^DV\\d{3}$")) {
-                    throw new Exception("Mã dịch vụ phải có dạng DV + 3 số (ví dụ: DV001)");
-                }
-                if (tenDichVu.isEmpty()) {
-                    throw new Exception("Tên dịch vụ không được rỗng");
-                }
-                if (moTa.isEmpty()) {
-                    throw new Exception("Mô tả không được rỗng");
-                }
-                if (giaText.isEmpty()) {
-                    throw new Exception("Giá dịch vụ không được rỗng");
-                }
+                if (ten.isEmpty() || moTa.isEmpty() || giaTxt.isEmpty())
+                    throw new Exception("Vui lòng điền đầy đủ thông tin!");
 
-                double giaDichVu;
-                try {
-                    giaDichVu = Double.parseDouble(giaText);
-                    if (giaDichVu < 0) {
-                        throw new Exception("Giá dịch vụ phải >= 0");
-                    }
-                } catch (NumberFormatException ex) {
-                    throw new Exception("Giá dịch vụ phải là số");
-                }
+                double gia = Double.parseDouble(giaTxt);
+                if (gia < 0) throw new Exception("Giá phải lớn hơn 0");
 
-                // Giả lập lưu vào CSDL
-                boolean result = saveServiceToDatabase(maDichVu, tenDichVu, moTa, giaDichVu);
+                boolean trangThai = trangThaiStr.equals("Đang hoạt động");
 
-                if (result) {
-                    JOptionPane.showMessageDialog(this,
-                        "Lưu dịch vụ thành công!\nMã: " + maDichVu,
-                        "Thành công",
-                        JOptionPane.INFORMATION_MESSAGE);
-                    clearFields();
-                    maDichVuField.setText(generateServiceCode());
+                DichVu updated = new DichVu(
+                        original.getMaDichVu(),
+                        ten, gia, moTa, trangThai
+                );
+
+                boolean ok = dao.updateDichVu(updated);
+                if (ok) {
+                    JOptionPane.showMessageDialog(this, "Cập nhật thành công", "", JOptionPane.INFORMATION_MESSAGE);
+                    dispose();
                 } else {
-                    JOptionPane.showMessageDialog(this,
-                        "Lỗi khi lưu dịch vụ",
-                        "Lỗi",
-                        JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Cập nhật thất bại", "", JOptionPane.ERROR_MESSAGE);
                 }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Giá phải là số", "", JOptionPane.ERROR_MESSAGE);
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this,
-                    ex.getMessage(),
-                    "Lỗi nhập liệu",
-                    JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        // Sự kiện nút Hủy
         cancelButton.addActionListener(e -> {
-            if (JOptionPane.showConfirmDialog(this,
-                "Bạn có chắc muốn hủy thao tác?",
-                "Xác nhận",
-                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            int choice = JOptionPane.showOptionDialog(
+                    this,
+                    "Bạn có muốn đóng cửa sổ?\nMọi thay đổi chưa lưu sẽ bị mất.",
+                    "Xác nhận",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    new Object[]{"Có", "Không"},
+                    "Không"
+            );
+            if (choice == JOptionPane.YES_OPTION) {
                 dispose();
             }
         });
-    }
-
-    // Tạo mã dịch vụ mới (DV + 3 số)
-    private String generateServiceCode() {
-        return "DV" + String.format("%03d", currentServiceId);
-    }
-
-    // Giả lập lưu vào CSDL
-    private boolean saveServiceToDatabase(String maDichVu, String tenDichVu, String moTa, double giaDichVu) {
-        try {
-            // Giả lập kết nối CSDL
-            Thread.sleep(500);
-            System.out.println("Đã lưu: " + maDichVu + " - " + tenDichVu + " - " + giaDichVu);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private void clearFields() {
-        tenDichVuField.setText("");
-        moTaField.setText("");
-        giaDichVuField.setText("");
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new ChinhSuaDichVu());
     }
 }

@@ -6,19 +6,17 @@ public class LoaiPhong {
     private String moTa;
     private Double giaPhong;
     private int soNguoiO;
-    private int soGiuong;
     
     // Constructor mặc định
     public LoaiPhong() {
     }
     
     // Constructor đầy đủ
-    public LoaiPhong(String tenLoaiPhong, String maLoaiPhong, String moTa, int soNguoiO, int soGiuong, double giaPhong) {
+    public LoaiPhong(String tenLoaiPhong, String maLoaiPhong, String moTa, double giaPhong, int soNguoiO) {
         setMaLoaiPhong(maLoaiPhong);
         setTenLoaiPhong(tenLoaiPhong);
         setMoTa(moTa);
         setSoNguoiO(soNguoiO);
-        setSoGiuong(soGiuong);
         setGiaPhong(giaPhong);
     }
     
@@ -39,8 +37,8 @@ public class LoaiPhong {
     }
     
     public void setMaLoaiPhong(String maLoaiPhong) {
-        if (!maLoaiPhong.matches("^(SP|SR|DR|PS)$")) {
-            throw new IllegalArgumentException("Mã loại phòng phải là SP, SR, DR hoặc PS");
+        if (!maLoaiPhong.matches("^(SP|SR|DR|PS).*")) {
+            throw new IllegalArgumentException("Mã loại phòng phải bắt đầu là SP, SR, DR hoặc PS");
         }
         this.maLoaiPhong = maLoaiPhong;
     }
@@ -72,64 +70,17 @@ public class LoaiPhong {
     }
     
     public void setSoNguoiO(int soNguoiO) {
-        switch (this.maLoaiPhong) {
-            case "SP":
-                if (soNguoiO != 2 && soNguoiO != 3) {
-                    throw new IllegalArgumentException("Số người ở phải là 2 hoặc 3 cho loại phòng SP");
-                }
-                break;
-            case "SR":
-                // Theo yêu cầu không có SR, nhưng thêm vào phòng trường hợp
-                break;
-            case "DR":
-                if (soNguoiO != 4) {
-                    throw new IllegalArgumentException("Số người ở phải là 4 cho loại phòng DR");
-                }
-                break;
-            case "PS":
-                if (soNguoiO != 5) {
-                    throw new IllegalArgumentException("Số người ở phải là 5 cho loại phòng PS");
-                }
-                break;
-            default:
-                throw new IllegalStateException("Mã loại phòng chưa được thiết lập");
+        if (soNguoiO < 1) {
+            throw new IllegalArgumentException("Số người ở >= 1");
         }
         this.soNguoiO = soNguoiO;
     }
+
     
-    public int getSoGiuong() {
-        return soGiuong;
-    }
-    
-    public void setSoGiuong(int soGiuong) {
-        switch (this.maLoaiPhong) {
-            case "SP":
-                if (soGiuong != 1 && soGiuong != 2) {
-                    throw new IllegalArgumentException("Số giường phải là 1 hoặc 2 cho loại phòng SP");
-                }
-                break;
-            case "SR":
-                // Theo yêu cầu không có SR, nhưng thêm vào phòng trường hợp
-                break;
-            case "DR":
-                if (soGiuong != 2) {
-                    throw new IllegalArgumentException("Số giường phải là 2 cho loại phòng DR");
-                }
-                break;
-            case "PS":
-                if (soGiuong != 1) {
-                    throw new IllegalArgumentException("Số giường phải là 1 cho loại phòng PS");
-                }
-                break;
-            default:
-                throw new IllegalStateException("Mã loại phòng chưa được thiết lập");
-        }
-        this.soGiuong = soGiuong;
-    }
     
     @Override
     public String toString() {
         return String.format("Loại phòng: %s - Mã: %s - Mô tả: %s - Số người: %d - Số giường: %d - Giá: %.2f",
-                            tenLoaiPhong, maLoaiPhong, moTa, soNguoiO, soGiuong, giaPhong);
+                            tenLoaiPhong, maLoaiPhong, moTa, soNguoiO, giaPhong);
     }
 }

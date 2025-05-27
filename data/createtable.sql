@@ -38,12 +38,12 @@ CREATE TABLE NhanVien (
 -- Bảng CaLam
 CREATE TABLE CaLam (
     maCaLam VARCHAR(10) PRIMARY KEY,
-    nhanVien VARCHAR(10),
+    maNhanVien VARCHAR(10),
     trangThai NVARCHAR(20),
     tienQuy FLOAT,
     thoiGianMo DATETIME,
     thoiGianKet DATETIME,
-    FOREIGN KEY (nhanVien) REFERENCES NhanVien(maNhanVien)
+    FOREIGN KEY (maNhanVien) REFERENCES NhanVien(maNhanVien)
 );
 
 -- Bảng PhieuDatPhong
@@ -53,7 +53,8 @@ CREATE TABLE PhieuDatPhong (
     khachHang VARCHAR(10),
     ngayDat DATETIME,
     trangThai NVARCHAR(20),
-    tongSoNguoiO INT,
+    soNguoiLon INT,
+    soTreEm INT,
     FOREIGN KEY (nhanVien) REFERENCES NhanVien(maNhanVien),
     FOREIGN KEY (khachHang) REFERENCES KhachHang(maKhachHang)
 );
@@ -83,7 +84,6 @@ CREATE TABLE ChiTietPhieuDatPhong (
     phong VARCHAR(10),
     ngayDen DATETIME,
     ngayDi DATETIME,
-    nguoiO INT,
     tienDatCoc FLOAT,
     moTa NVARCHAR(200),
     PRIMARY KEY (phieuDatPhong, phong),
@@ -94,10 +94,10 @@ CREATE TABLE ChiTietPhieuDatPhong (
 -- Bảng ComBoDichVu
 CREATE TABLE ComBoDichVu (
     maCombo VARCHAR(10) PRIMARY KEY,
-    tenCombo NVARCHAR(100),
-    moTa NVARCHAR(200),
-    giaTien FLOAT,
-    trangThai NVARCHAR(20)
+    tenCombo NVARCHAR(100) NOT NULL,
+    moTa NVARCHAR(200) NOT NULL,
+    giaTien FLOAT CHECK (giaTien > 0),
+    trangThai BIT CHECK (trangThai IN (0, 1))
 );
 
 -- Bảng DichVu
@@ -106,29 +106,52 @@ CREATE TABLE DichVu (
     tenDichVu NVARCHAR(100),
     giaDichVu FLOAT,
     moTa NVARCHAR(200),
-    comboDichVu VARCHAR(10),
-    trangThai NVARCHAR(20),
-    FOREIGN KEY (comboDichVu) REFERENCES ComBoDichVu(maCombo)
+    trangThai BIT CHECK (trangThai IN (0, 1))
 );
 
--- Bảng ChiTietDichVu
+-- Bảng trung gian ComBo_ChiTiet: ánh xạ combo và dịch vụ
+CREATE TABLE ComBo_DichVu (
+    maCombo VARCHAR(10),
+    maDichVu VARCHAR(10),
+    soLuong INT DEFAULT 1 CHECK (soLuong > 0),
+    PRIMARY KEY (maCombo, maDichVu),
+    FOREIGN KEY (maCombo) REFERENCES ComBoDichVu(maCombo),
+    FOREIGN KEY (maDichVu) REFERENCES DichVu(maDichVu)
+);
+
+-- Bảng ChiTietDichVu: dịch vụ đăng ký theo phiếu đặt phòng và phòng
 CREATE TABLE ChiTietDichVu (
     dichVu VARCHAR(10),
     phieuDatPhong VARCHAR(10),
     phong VARCHAR(10),
     soLuong INT,
-    ngayHetHan DATETIME,
+    ngayDat DATETIME,
     PRIMARY KEY (dichVu, phieuDatPhong, phong),
     FOREIGN KEY (dichVu) REFERENCES DichVu(maDichVu),
     FOREIGN KEY (phieuDatPhong, phong) REFERENCES ChiTietPhieuDatPhong(phieuDatPhong, phong)
 );
 
+
+CREATE TABLE ChiTietComBo (
+    ComBoDichVu VARCHAR(10) ,
+    phieuDatPhong VARCHAR(10) ,
+    phong VARCHAR(10),
+    soLuong INT,
+    ngayDat DATETIME,
+    PRIMARY KEY (ComBoDichVu, phieuDatPhong, phong),
+    FOREIGN KEY (ComBoDichVu) REFERENCES ComBoDichVu(maCombo),
+    FOREIGN KEY (phieuDatPhong, phong) REFERENCES ChiTietPhieuDatPhong(phieuDatPhong, phong)
+);
+
+
+
 -- Bảng KhuyenMai
 CREATE TABLE KhuyenMai (
     maKhuyenMai VARCHAR(10) PRIMARY KEY,
+    tenKhuyenMai NVARCHAR(100),
     giamGia FLOAT,
     trangThai NVARCHAR(20),
-    tenKhuyenMai NVARCHAR(100)
+    moTa NVARCHAR(255)
 );
 
 -- Bảng HoaDon
@@ -140,15 +163,12 @@ CREATE TABLE HoaDon (
     nhanVien VARCHAR(10),
     khachHang VARCHAR(10),
     phieuDatPhong VARCHAR(10),
-    phong VARCHAR(10),
     khuyenMai VARCHAR(10),
     thanhTien FLOAT,
     trangThai NVARCHAR(20),
-    dichVu VARCHAR(10),
     FOREIGN KEY (nhanVien) REFERENCES NhanVien(maNhanVien),
     FOREIGN KEY (khachHang) REFERENCES KhachHang(maKhachHang),
-    FOREIGN KEY (phieuDatPhong, phong) REFERENCES ChiTietPhieuDatPhong(phieuDatPhong, phong),
-    FOREIGN KEY (dichVu, phieuDatPhong, phong) REFERENCES ChiTietDichVu(dichVu, phieuDatPhong, phong),
+    FOREIGN KEY (phieuDatPhong) REFERENCES PhieuDatPhong(maPhieuDatPhong),
     FOREIGN KEY (khuyenMai) REFERENCES KhuyenMai(maKhuyenMai)
 );
 
@@ -172,7 +192,7 @@ CREATE TABLE PhuThu (
     FOREIGN KEY (hoaDon) REFERENCES HoaDon(maHD)
 );
 
--- Sequence mã khuyến mãi (nếu cần auto tăng mã số)
+-- Sequence mã khuyến mãi (nếu cần tự tăng)
 CREATE SEQUENCE Seq_KhuyenMai  
     AS INT  
     START WITH 1  

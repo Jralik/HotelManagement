@@ -1,7 +1,6 @@
 package entity;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 public class HoaDonHoanTien {
 
@@ -10,67 +9,64 @@ public class HoaDonHoanTien {
 	private LocalDateTime ngayHuyPhong;
 	private double tienHoanTra;
 	private PhieuDatPhong phieuDatPhong;
-	private HoaDon hoaDon;
+
+	public HoaDonHoanTien() {
+		super();
+	}
+
+	public HoaDonHoanTien(String maHDHT) {
+		super();
+		this.maHDHT = maHDHT;
+	}
+
+	public HoaDonHoanTien(String maHDHT, NhanVien nhanVien, LocalDateTime ngayHuyPhong, double tienHoanTra,
+			PhieuDatPhong phieuDatPhong) {
+		super();
+		this.maHDHT = maHDHT;
+		this.nhanVien = nhanVien;
+		this.ngayHuyPhong = ngayHuyPhong;
+		this.tienHoanTra = tienHoanTra;
+		this.phieuDatPhong = phieuDatPhong;
+	}
+
+	public String getMaHDHT() {
+		return maHDHT;
+	}
 
 	public void setMaHDHT(String maHDHT) {
-	    if (maHDHT == null || !maHDHT.matches("^HDHT\\d{6}(LT|QL)$")) {
-	        throw new IllegalArgumentException("Mã hóa đơn hủy phòng không hợp lệ");
-	    }
-	    this.maHDHT = maHDHT;
+		this.maHDHT = maHDHT;
 	}
 
-	public void setNhanVien(NhanVien nv) {
-	    if (nv == null) {
-	        throw new IllegalArgumentException("Nhân viên không tồn tại");
-	    }
-	    this.nhanVien = nv;
+	public NhanVien getNhanVien() {
+		return nhanVien;
 	}
 
-	public void setHoaDon(HoaDon hoaDon) {
-	    if (hoaDon == null) {
-	        throw new IllegalArgumentException("Hóa đơn không tồn tại");
-	    }
-	    this.hoaDon = hoaDon;
+	public void setNhanVien(NhanVien nhanVien) {
+		this.nhanVien = nhanVien;
 	}
 
-	public void setNgayHuyPhong(LocalDateTime ngay) {
-	    if (ngay == null || ngay.isAfter(LocalDateTime.now())) {
-	        throw new IllegalArgumentException("Ngày hủy phòng lớn hơn ngày hiện tại");
-	    }
-	    this.ngayHuyPhong = ngay;
+	public LocalDateTime getNgayHuyPhong() {
+		return ngayHuyPhong;
 	}
 
-	public void setTienHoanTra(double tien) {
-	    if (tien < 0) {
-	        throw new IllegalArgumentException("Số tiền bé hơn không");
-	    }
-	    this.tienHoanTra = tien;
+	public void setNgayHuyPhong(LocalDateTime ngayHuyPhong) {
+		this.ngayHuyPhong = ngayHuyPhong;
 	}
 
-	public void setTienHoanTraTheoThoiGian() {
-	    if (phieuDatPhong == null) {
-	        throw new IllegalArgumentException("Phiếu không tồn tại");
-	    }
+	public double getTienHoanTra() {
+		return tienHoanTra;
+	}
 
-	    LocalDateTime ngayNhanPhong = phieuDatPhong.getNgayDat(); 
-	    long daysBetween = ChronoUnit.DAYS.between(ngayHuyPhong.toLocalDate(), ngayNhanPhong.toLocalDate());
-	    double tienCoc = phieuDatPhong.getTongTienDatCoc(); 
+	public void setTienHoanTra(double tienHoanTra) {
+		this.tienHoanTra = tienHoanTra;
+	}
 
-	    if (daysBetween > 7) {
-	        this.tienHoanTra = tienCoc;
-	    } else if (daysBetween >= 3) {
-	        this.tienHoanTra = tienCoc * 0.5;
-	    } else {
-	        this.tienHoanTra = 0;
-	    }
+	public PhieuDatPhong getPhieuDatPhong() {
+		return phieuDatPhong;
 	}
 
 	public void setPhieuDatPhong(PhieuDatPhong phieuDatPhong) {
-	    if (phieuDatPhong == null) {
-	        throw new IllegalArgumentException("Phiếu không tồn tại");
-	    }
-	    this.phieuDatPhong = phieuDatPhong;
+		this.phieuDatPhong = phieuDatPhong;
 	}
-
 
 }
