@@ -2,23 +2,21 @@
 
 -- Chèn dữ liệu vào TaiKhoan
 INSERT INTO TaiKhoan (idTaiKhoan, tenTaiKhoan, matKhau, ngayTao) VALUES
-('QL0001', '1', '1', '2025-03-31 10:05:00'),
-('LT0001', 'nv', 'nv', '2025-03-31 10:06:00'),
-('LT0002', 'nv_lethanh', 'le123abc', '2025-03-31 10:06:00'),
-('QL0003', 'manager01', 'Mng67890', '2025-03-31 10:07:00'),
-('LT0004', 'nv_nguyenvan', 'nvnv2025', '2025-03-31 10:08:00');
+('QL0001', 'QLNguyen', 'QL0001', '2025-03-31 10:05:00'),
+('LT0001', 'LTNguyen', 'LT0001', '2025-03-31 10:06:00'),
+
 
 -- Chèn dữ liệu vào KhachHang
 INSERT INTO KhachHang (maKhachHang, tenKhachHang, diaChi, soDienThoai, soCMND_Visa) VALUES
-('KH000001', N'Nguyễn Văn An', N'123 Lê Lợi, Q.1, TP.HCM', '0912345678', '025123456789'),
-('KH000002', N'Lê Thị Bích', N'456 Trần Hưng Đạo, Đà Nẵng', '0387654321', '079987654321'),
-('KH000003', N'Trần Quốc Cường', N'789 Nguyễn Huệ, Huế', '0701234567', 'AA123456'),
-('KH000004', N'Phạm Hồng Diễm', N'12 Hoàng Diệu, Nha Trang', '0855554321', 'DN987654'),
-('KH000005', N'Đỗ Thanh Hải', N'88 Lý Thường Kiệt, Hà Nội', '0967890123', '026111222333');
+('KH000001', N'Nguyễn Văn An', N'An Giang', '0912345678', '025123456789'),
+('KH000002', N'Lê Thị Bích', N'TP Hồ Chi Minh', '0387654321', '079987654321'),
+('KH000003', N'Trần Quốc Cường', N'Huế', '0701234567', 'AA123456'),
+('KH000004', N'Phạm Hồng Diễm', N'Nghệ An', '0855554321', 'DN987654'),
+('KH000005', N'Đỗ Thanh Hải', N'Hà Nội', '0967890123', '026111222333');
 
 -- Chèn dữ liệu vào NhanVien
 INSERT INTO NhanVien (maNhanVien, tenNhanVien, loaiNhanVien, ngayVaoLam, taiKhoan, sdt, email, trangThai) VALUES 
-('QL2501', N'Nguyễn Văn Nguyên', N'QL', '2025-01-15 08:00:00', 'QL0001', '0381234567', 'nguyenvn@gmail.com', N'Đang làm'),
+('QL2501', N'Nguyễn Văn Nguyên', N'QL', '2025-01-15 08:00:00', 'QL0001', '0381234567', 'nguyenvannguyen2552004@gmail.com', N'Đang làm'),
 ('LT2501', N'Anh Long', N'LT', '2025-02-01 08:00:00', 'LT0001', '0912345600', 'LongAnh@gmail.com', N'Đã nghỉ'),
 ('LT2502', N'Đỗ Hoàng Minh', N'LT', '2025-02-01 08:00:00', 'LT0002', '0912345678', 'dminh6327@gmail.com', N'Đang làm'),
 ('LT2503', N'Huynh Khanh Lợi', N'LT', '2025-03-01 08:00:00', 'QL0003', '0709876543', 'huynhkl@gmail.com', N'Đang làm'),

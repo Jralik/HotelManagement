@@ -38,16 +38,16 @@ public class LoadDataScreen extends JFrame {
             // Màu chính cho thanh tiến trình
             Color baseColor = new Color(0, 102, 204);
             GradientPaint gradient = new GradientPaint(
-                0, 0, baseColor.brighter(), 
+                0, 0, baseColor.brighter(),
                 filledWidth, height, baseColor.darker()
             );
 
             // Vẽ hình mũi tên
             Path2D path = new Path2D.Double();
             path.moveTo(0, 0);
-            path.lineTo(filledWidth - height/2, 0);
-            path.lineTo(filledWidth, height/2);
-            path.lineTo(filledWidth - height/2, height);
+            path.lineTo(filledWidth - height / 2, 0);
+            path.lineTo(filledWidth, height / 2);
+            path.lineTo(filledWidth - height / 2, height);
             path.lineTo(0, height);
             path.closePath();
 
@@ -63,18 +63,18 @@ public class LoadDataScreen extends JFrame {
             FontMetrics fm = g2.getFontMetrics();
             String text = String.format("%d%%", getValue());
             int textWidth = fm.stringWidth(text);
-            int x = (width - textWidth)/2;
-            int y = ((height - fm.getHeight())/2) + fm.getAscent();
+            int x = (width - textWidth) / 2;
+            int y = ((height - fm.getHeight()) / 2) + fm.getAscent();
 
             g2.setFont(getFont().deriveFont(Font.BOLD));
-            
+
             // Thay đổi màu chữ dựa trên giá trị tiến trình
             if (getValue() < 50) {
                 g2.setColor(Color.BLACK);
             } else {
                 g2.setColor(Color.WHITE);
             }
-            
+
             g2.drawString(text, x, y);
 
             g2.dispose();
@@ -89,8 +89,10 @@ public class LoadDataScreen extends JFrame {
         setResizable(false);
         setUndecorated(true);
         setLayout(new BorderLayout());
+
+        // Cập nhật icon cho JFrame
         try {
-            ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+            ImageIcon icon = new ImageIcon(getClass().getResource("/img/logoungdung.jpg"));
             setIconImage(icon.getImage());
         } catch (Exception e) {
             e.printStackTrace();
@@ -111,9 +113,9 @@ public class LoadDataScreen extends JFrame {
         // Panel hình ảnh
         JPanel imagePanel = new JPanel(new GridBagLayout());
         imagePanel.setOpaque(false);
-        
+
         try {
-            ImageIcon originalIcon = new ImageIcon("img/logoKhachSan.png");
+            ImageIcon originalIcon = new ImageIcon(getClass().getResource("/img/logoKhachSan.png"));
             Image scaledImage = originalIcon.getImage().getScaledInstance(300, 150, Image.SCALE_SMOOTH);
             imageLabel = new JLabel(new ImageIcon(scaledImage));
         } catch (Exception e) {
@@ -144,13 +146,13 @@ public class LoadDataScreen extends JFrame {
         mainPanel.add(progressPanel, BorderLayout.SOUTH);
         add(mainPanel);
 
-        // Timer cập nhật tiến trình (đã điều chỉnh delay lên 50ms)
+        // Timer cập nhật tiến trình
         timer = new Timer(50, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 progress = Math.min(progress + 1, 100);
                 progressBar.setValue(progress);
-                
+
                 if (progress >= 100) {
                     timer.stop();
                     dispose();

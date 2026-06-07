@@ -3,9 +3,6 @@ package entity;
 import java.time.LocalDateTime;
 
 public class TaiKhoan {
-
-	
-	
 	private String idTaiKhoan;
 	private String tenTaiKhoan;
 	private String matKhau;

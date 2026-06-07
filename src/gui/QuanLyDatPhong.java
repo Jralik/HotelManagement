@@ -216,10 +216,7 @@ public class QuanLyDatPhong extends JPanel {
 		btnHuyPhong.addActionListener( e -> xuLyHuyPhong(eNhanVien));
 		
 		btnChinhSua.addActionListener(e -> {
-			// Giao diện Chỉnh sửa đặt phòng
-			ChinhSuaDatPhong chinhSuaUI = new ChinhSuaDatPhong();
-			chinhSuaUI.setVisible(true);
-			chinhSuaUI.setLocationRelativeTo(null);
+			xuLyChinhSuaPhieu();
 		});
 
 		btnDangKyDichVu.addActionListener(e -> {
@@ -563,6 +560,11 @@ public class QuanLyDatPhong extends JPanel {
 	    this.selectedPhong = phong;
 	}
 	private void xuLyHuyPhong(NhanVien nhanVien) {
+		if(selectedPhong==null) {
+			JOptionPane.showMessageDialog(this, "Hãy chọn phòng với trạng thái đã đặt!", "Thông báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
 		LocalDateTime ngayDen = dateChooser1.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().withHour(0);
 		LocalDateTime ngayDi = dateChooser2.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().withHour(0);   
 		dsPhongSapHuy = null;
@@ -572,12 +574,47 @@ public class QuanLyDatPhong extends JPanel {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		if(dsPhongSapHuy == null) {
+		if(dsPhongSapHuy == null|| dsPhongSapHuy.isEmpty()) {
 			JOptionPane.showMessageDialog(this, "Hãy chọn phòng với trạng thái đã đặt!", "Thông báo",
 					JOptionPane.WARNING_MESSAGE);
 			return;
 		}
 		PhieuDatPhong phieuDatPhong = dsPhongSapHuy.getFirst().getPhieuDatPhong();
 		new HoaDonHoanTien_UI(nhanVien, phieuDatPhong);
+		selectedPhong = null;
+	}
+	private void xuLyChinhSuaPhieu() {
+		LocalDateTime ngayDen = dateChooser1.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().withHour(0);
+		LocalDateTime ngayDi = dateChooser2.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().withHour(0);   
+		dsPhongSapHuy = null;
+		if(selectedPhong==null) {
+			JOptionPane.showMessageDialog(this, "Hãy chọn phòng với trạng thái đã đặt!", "Thông báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+		try {
+			dsPhongSapHuy = new DAO_ChiTietPhieuDatPhong().getChiTietPhieuDatPhongTheoPhong_ThoiGian(selectedPhong.getMaPhong().toString(), ngayDen, ngayDi);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		if(dsPhongSapHuy == null|| dsPhongSapHuy.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "Hãy chọn phòng với trạng thái đã đặt!", "Thông báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+		PhieuDatPhong phieuDatPhong = dsPhongSapHuy.getFirst().getPhieuDatPhong();
+		if(phieuDatPhong.getTrangThai().equals("0")) {
+			// Giao diện Chỉnh sửa đặt phòng
+			ChinhSuaDatPhong chinhSuaUI = new ChinhSuaDatPhong(phieuDatPhong);
+			chinhSuaUI.setVisible(true);
+			chinhSuaUI.setLocationRelativeTo(null);
+			selectedPhong = null;
+		}else {
+			JOptionPane.showMessageDialog(this, "Hãy chọn phòng với trạng thái đã đặt!", "Thông báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+		
 	}
 }

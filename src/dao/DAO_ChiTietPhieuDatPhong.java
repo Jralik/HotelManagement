@@ -89,7 +89,14 @@ public class DAO_ChiTietPhieuDatPhong {
 			return stmt.executeUpdate() > 0;
 		}
 	}
-
+	public boolean xoaChiTietPhieuDatPhongTheoPhieu(String maPhieu) throws SQLException {
+		Connection con = ConnectDB.getConnection();
+		String sql = "DELETE FROM ChiTietPhieuDatPhong WHERE phieuDatPhong=?";
+		try (PreparedStatement stmt = con.prepareStatement(sql)) {
+			stmt.setString(1, maPhieu);
+			return stmt.executeUpdate() > 0;
+		}
+	}
 	public List<ChiTietPhieuDatPhong> getChiTietTheoPhieuDatPhong(String maPhieu) throws SQLException {
 		Connection con = ConnectDB.getConnection();
 		List<ChiTietPhieuDatPhong> dsChiTiet = new ArrayList<>();

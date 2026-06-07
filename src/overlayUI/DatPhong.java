@@ -173,93 +173,6 @@ public class DatPhong extends JFrame {
 		moTa.setWrapStyleWord(true);
 		moTa.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
-		String[] suggestions = { "Khách muốn phòng gần cửa sổ", "Yêu cầu thêm giường phụ", "Khách lưu trú dài hạn",
-				"Không hút thuốc", "Check-in trễ sau 22h" };
-
-		JPopupMenu suggestionMenu = new JPopupMenu();
-
-		Runnable updateSuggestions = () -> {
-			String text = moTa.getText().toLowerCase().trim();
-			suggestionMenu.setVisible(false);
-			suggestionMenu.removeAll();
-
-			if (text.isEmpty())
-				return;
-
-			for (String suggest : suggestions) {
-				if (suggest.toLowerCase().startsWith(text)) {
-					JMenuItem item = new JMenuItem(suggest);
-					item.addActionListener(e -> {
-						String currentText = moTa.getText().trim();
-						if (!currentText.isEmpty()) {
-							if (!currentText.endsWith(","))
-								currentText += ", ";
-							moTa.setText(currentText + suggest);
-						} else {
-							moTa.setText(suggest);
-						}
-						suggestionMenu.setVisible(false);
-					});
-					suggestionMenu.add(item);
-				}
-			}
-
-			if (suggestionMenu.getComponentCount() > 0) {
-				try {
-					Rectangle caretCoords = moTa.modelToView(moTa.getCaretPosition());
-					suggestionMenu.show(moTa, caretCoords.x, caretCoords.y + 20);
-				} catch (Exception ex) {
-					ex.printStackTrace();
-				}
-			}
-		};
-
-		moTa.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-			public void insertUpdate(javax.swing.event.DocumentEvent e) {
-				SwingUtilities.invokeLater(updateSuggestions);
-			}
-
-			public void removeUpdate(javax.swing.event.DocumentEvent e) {
-				SwingUtilities.invokeLater(updateSuggestions);
-			}
-
-			public void changedUpdate(javax.swing.event.DocumentEvent e) {
-			}
-		});
-
-		moTa.addMouseListener(new java.awt.event.MouseAdapter() {
-			public void mousePressed(java.awt.event.MouseEvent e) {
-				if (e.isPopupTrigger())
-					showMenu(e);
-			}
-
-			public void mouseReleased(java.awt.event.MouseEvent e) {
-				if (e.isPopupTrigger())
-					showMenu(e);
-			}
-
-			private void showMenu(java.awt.event.MouseEvent e) {
-				suggestionMenu.setVisible(false);
-				suggestionMenu.removeAll();
-				for (String suggest : suggestions) {
-					JMenuItem item = new JMenuItem(suggest);
-					item.addActionListener(ae -> {
-						String currentText = moTa.getText().trim();
-						if (!currentText.isEmpty()) {
-							if (!currentText.endsWith(","))
-								currentText += ", ";
-							moTa.setText(currentText + suggest);
-						} else {
-							moTa.setText(suggest);
-						}
-						suggestionMenu.setVisible(false);
-					});
-					suggestionMenu.add(item);
-				}
-				suggestionMenu.show(e.getComponent(), e.getX(), e.getY());
-			}
-		});
-
 		JScrollPane moTaScroll = new JScrollPane(moTa);
 		moTaScroll.setBounds(650, 50, 400, 60);
 		mainPanel.add(moTaScroll);
@@ -362,7 +275,7 @@ public class DatPhong extends JFrame {
 		searchIconLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		searchIconLabel.setVerticalAlignment(SwingConstants.CENTER);
 
-		soCCCD_SDT = new JTextField("Mã Khách Hàng");
+		soCCCD_SDT = new JTextField("Tìm theo sdt hoặc số cccd");
 		soCCCD_SDT.setForeground(Color.GRAY);
 		soCCCD_SDT.setBorder(null);
 		soCCCD_SDT.setBackground(Color.WHITE);
@@ -546,99 +459,101 @@ public class DatPhong extends JFrame {
 		});
 
 		btnThem.addActionListener(e -> {
-		    if (!kiemTraThongTinDatPhong()) {
-		        return;
-		    }
+			if (!kiemTraThongTinDatPhong()) {
+				return;
+			}
 
-		    int selectedRow = tblPhongTrong.getSelectedRow();
-		    if (selectedRow == -1) {
-		        JOptionPane.showMessageDialog(this, "Vui lòng chọn một phòng trong danh sách!", "Thông báo",
-		                JOptionPane.WARNING_MESSAGE);
-		        return;
-		    }
+			int selectedRow = tblPhongTrong.getSelectedRow();
+			if (selectedRow == -1) {
+				JOptionPane.showMessageDialog(this, "Vui lòng chọn một phòng trong danh sách!", "Thông báo",
+						JOptionPane.WARNING_MESSAGE);
+				return;
+			}
 
-		    // Lấy thông tin phòng được chọn
-		    String tenPhong = tblPhongTrong.getValueAt(selectedRow, 0).toString();
-		    String loaiPhongChon = tblPhongTrong.getValueAt(selectedRow, 1).toString();
-		    
-		    // Kiểm tra xem phòng đã có trong danh sách chọn chưa
-		    if (kiemTraPhongDaChon(tenPhong)) {
-		        JOptionPane.showMessageDialog(this, "Phòng " + tenPhong + " đã được chọn trước đó!", "Cảnh báo",
-		                JOptionPane.WARNING_MESSAGE);
-		        return;
-		    }
+			// Lấy thông tin phòng được chọn
+			String tenPhong = tblPhongTrong.getValueAt(selectedRow, 0).toString();
+			String loaiPhongChon = tblPhongTrong.getValueAt(selectedRow, 1).toString();
 
-		    // Lấy thông tin số người
-		    int soNguoiLon = Integer.parseInt(soNguoiCombo.getSelectedItem().toString());
-		    int soTreEmComboBox = Integer.parseInt(soTreEmCombo.getSelectedItem().toString());
-		    
-		    // Kiểm tra tổng số người ở hiện tại trong các phòng đã chọn
-		    int tongNguoiHienTai = tinhTongNguoiO(tblPhongChon);
-		    
-		    if(soTreEmComboBox > tongSoTreCoTheO) {
-		    	soNguoiLon = soNguoiLon + soTreEmComboBox - tongSoTreCoTheO;
-		    }
-		    
-		    // Nếu đã đủ chỗ cho số người mong muốn, hỏi người dùng có muốn tiếp tục thêm không
-		    if (tongNguoiHienTai >= soNguoiLon) {
-		        int confirm = JOptionPane.showConfirmDialog(this, 
-		                "Bạn đã đủ phòng cho " + soNguoiLon + " người lớn và "+ soTreEmComboBox + " trẻ em. Bạn có muốn thêm phòng này không?",
-		                "Xác nhận thêm phòng", JOptionPane.YES_NO_OPTION);
-		        if (confirm != JOptionPane.YES_OPTION) {
-		            return;
-		        }
-		    }
+			// Kiểm tra xem phòng đã có trong danh sách chọn chưa
+			if (kiemTraPhongDaChon(tenPhong)) {
+				JOptionPane.showMessageDialog(this, "Phòng " + tenPhong + " đã được chọn trước đó!", "Cảnh báo",
+						JOptionPane.WARNING_MESSAGE);
+				return;
+			}
 
-		    Date ngayDen = fromDate.getDate();
-		    Date ngayDi = toDate.getDate();
+			// Lấy thông tin số người
+			int soNguoiLon = Integer.parseInt(soNguoiCombo.getSelectedItem().toString());
+			int soTreEmComboBox = Integer.parseInt(soTreEmCombo.getSelectedItem().toString());
 
-		    if (ngayDen == null || ngayDi == null) {
-		        JOptionPane.showMessageDialog(this, "Vui lòng chọn ngày đến và ngày đi!", "Lỗi",
-		                JOptionPane.ERROR_MESSAGE);
-		        return;
-		    }
+			// Kiểm tra tổng số người ở hiện tại trong các phòng đã chọn
+			int tongNguoiHienTai = tinhTongNguoiO(tblPhongChon);
 
-		    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-		    String ngayDenStr = sdf.format(ngayDen);
-		    String ngayDiStr = sdf.format(ngayDi);
+			if (soTreEmComboBox > tongSoTreCoTheO) {
+				soNguoiLon = soNguoiLon + soTreEmComboBox - tongSoTreCoTheO;
+			}
 
-		    String moTaPhieuDatPong = moTa.getText().trim();
+			// Nếu đã đủ chỗ cho số người mong muốn, hỏi người dùng có muốn tiếp tục thêm
+			// không
+			if (tongNguoiHienTai >= soNguoiLon) {
+				int confirm = JOptionPane.showConfirmDialog(this,
+						"Bạn đã đủ phòng cho " + soNguoiLon + " người lớn và " + soTreEmComboBox
+								+ " trẻ em. Bạn có muốn thêm phòng này không?",
+						"Xác nhận thêm phòng", JOptionPane.YES_NO_OPTION);
+				if (confirm != JOptionPane.YES_OPTION) {
+					return;
+				}
+			}
 
-		    // Tính số đêm
-		    LocalDate startDate = ngayDen.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		    LocalDate endDate = ngayDi.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		    long soDem = ChronoUnit.DAYS.between(startDate, endDate);
+			Date ngayDen = fromDate.getDate();
+			Date ngayDi = toDate.getDate();
 
-		    // Tính tiền phòng
-		    String giaStr = tblPhongTrong.getValueAt(selectedRow, 3).toString();
-		    try {
-		        giaStr = giaStr.replace(",", "").replace("đ", "").trim();
-		        double giaPhong = Double.parseDouble(giaStr);
-		        double tienPhong = giaPhong * soDem;
-		        String formattedTienPhong = String.format("%,.0fđ", tienPhong);
+			if (ngayDen == null || ngayDi == null) {
+				JOptionPane.showMessageDialog(this, "Vui lòng chọn ngày đến và ngày đi!", "Lỗi",
+						JOptionPane.ERROR_MESSAGE);
+				return;
+			}
 
-		        // Thêm vào bảng phòng chọn
-		        DefaultTableModel model = (DefaultTableModel) tblPhongChon.getModel();
-		        model.addRow(new Object[] { tenPhong, loaiPhongChon, ngayDenStr, ngayDiStr, formattedTienPhong,
-		                moTaPhieuDatPong });
-		        
-		        // Cập nhật thông tin tiền cọc và số người
-		        double TongTienPhong = tinhTongTienPhong(tblPhongChon);
-		        String formattedTongDatCoc = String.format("%,.0f", TongTienPhong / 2).replace(",", ".");
-		        tienDatCoc.setText("Tiền đặt cọc: " + formattedTongDatCoc + " VND");
-		        
-		        int tongSoKhachO = tinhTongNguoiO(tblPhongChon);
-		        tongNguoiO.setText("Số người lớn tối đa: " + tongSoKhachO);
+			SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+			String ngayDenStr = sdf.format(ngayDen);
+			String ngayDiStr = sdf.format(ngayDi);
 
-		        JOptionPane.showMessageDialog(this, "Đã thêm phòng vào danh sách đặt!", "Thành công",
-		                JOptionPane.INFORMATION_MESSAGE);
-		        
-		        // Không cho chọn ngày khác nếu đã chọn phòng
-		        setChonNgay();
-		    } catch (NumberFormatException ex) {
-		        tienDatCoc.setText("Tiền đặt cọc: Không xác định");
-		        JOptionPane.showMessageDialog(this, "Giá phòng không hợp lệ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-		    }
+			String moTaPhieuDatPong = moTa.getText().trim();
+
+			// Tính số đêm
+			LocalDate startDate = ngayDen.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			LocalDate endDate = ngayDi.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			long soDem = ChronoUnit.DAYS.between(startDate, endDate);
+
+			// Tính tiền phòng
+			String giaStr = tblPhongTrong.getValueAt(selectedRow, 3).toString();
+			try {
+				giaStr = giaStr.replace(",", "").replace("đ", "").trim();
+				double giaPhong = Double.parseDouble(giaStr);
+				double tienPhong = giaPhong * soDem;
+				String formattedTienPhong = String.format("%,.0fđ", tienPhong);
+
+				// Thêm vào bảng phòng chọn
+				DefaultTableModel model = (DefaultTableModel) tblPhongChon.getModel();
+				model.addRow(new Object[] { tenPhong, loaiPhongChon, ngayDenStr, ngayDiStr, formattedTienPhong,
+						moTaPhieuDatPong });
+
+				// Cập nhật thông tin tiền cọc và số người
+				double TongTienPhong = tinhTongTienPhong(tblPhongChon);
+				String formattedTongDatCoc = String.format("%,.0f", TongTienPhong / 2).replace(",", ".");
+				tienDatCoc.setText("Tiền đặt cọc: " + formattedTongDatCoc + " VND");
+
+				int tongSoKhachO = tinhTongNguoiO(tblPhongChon);
+				tongNguoiO.setText("Số người lớn tối đa: " + tongSoKhachO);
+
+				JOptionPane.showMessageDialog(this, "Đã thêm phòng vào danh sách đặt!", "Thành công",
+						JOptionPane.INFORMATION_MESSAGE);
+
+				// Không cho chọn ngày khác nếu đã chọn phòng
+				setChonNgay();
+			} catch (NumberFormatException ex) {
+				tienDatCoc.setText("Tiền đặt cọc: Không xác định");
+				JOptionPane.showMessageDialog(this, "Giá phòng không hợp lệ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+			}
 		});
 
 		btnXoa.addActionListener(e -> {
@@ -720,14 +635,31 @@ public class DatPhong extends JFrame {
 		}
 		int soNguoiLon = (int) soNguoiCombo.getSelectedItem();
 		int soTreEm = (int) soTreEmCombo.getSelectedItem();
-		 // Kiểm tra đã đủ phòng chưa
-	    if (!kiemTraDuPhong(tblPhongChon, soNguoiLon, soTreEm)) {
-	        JOptionPane.showMessageDialog(mainPanel, "Chưa đủ phòng cho khách!", "Cảnh báo",
-	        		JOptionPane.WARNING_MESSAGE);
-	        return; 
-	    }
-		// Lấy thông tin khách hàng
-		KhachHang khachHang = DAO_KhachHang.getKhachHangTheoCCCD(soCMND.getText().trim());
+		// Kiểm tra đã đủ phòng chưa
+		if (!kiemTraDuPhong(tblPhongChon, soNguoiLon, soTreEm)) {
+			JOptionPane.showMessageDialog(mainPanel, "Chưa đủ phòng cho khách!", "Cảnh báo",
+					JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		// Lấy thông tin khách hàng và kiểm tra trùng lập
+		KhachHang khachHang = null;
+		khachHang = DAO_KhachHang.getKhachHangTheoSDT(sdt.getText().trim());
+		if (khachHang != null) {
+			if (!khachHang.getTenKhachHang().equalsIgnoreCase(tenKhach.getText().trim())) {
+				JOptionPane.showMessageDialog(mainPanel, "Khách hàng này đã với số điện thoại này đã tồn tại!",
+						"Cảnh báo", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+		}
+		khachHang = DAO_KhachHang.getKhachHangTheoCCCD(soCMND.getText().trim());
+		if (khachHang != null) {
+			if (!khachHang.getTenKhachHang().equalsIgnoreCase(tenKhach.getText().trim())) {
+				JOptionPane.showMessageDialog(mainPanel, "Khách hàng này đã với số căn cước công dân này đã tồn tại!",
+						"Cảnh báo", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+		}
 		if (khachHang == null) {
 			xuLyThemKhachHang();
 		}
@@ -794,13 +726,9 @@ public class DatPhong extends JFrame {
 						JOptionPane.ERROR_MESSAGE);
 				return;
 			}
-
-			System.out.println(tienPhong);
-
 			try {
 				kqThemChiTietPhieu = new DAO_ChiTietPhieuDatPhong().themChiTietPhieuDatPhong(maPhieuDatPhong,
 						phong.getMaPhong(), ngayDen, ngayDi, tienPhong, moTaPhieuDatPhong);
-				System.out.println(kqThemChiTietPhieu);
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
@@ -900,28 +828,27 @@ public class DatPhong extends JFrame {
 
 	private boolean kiemTraDuPhong(JTable tblPhongChon, int soNguoiLon, int soTreEm) {
 		int soNguoiLonToiDa = tinhTongNguoiO(tblPhongChon);
-	    
-	    // Kiểm tra điều kiện đủ phòng
-	    boolean duChoNguoiLon = (soNguoiLonToiDa >= soNguoiLon);
-	    boolean duChoTreEm = (tongSoTreCoTheO >= soTreEm);
-	    
-	    return duChoNguoiLon && duChoTreEm;
+
+		// Kiểm tra điều kiện đủ phòng
+		boolean duChoNguoiLon = (soNguoiLonToiDa >= soNguoiLon);
+		boolean duChoTreEm = (tongSoTreCoTheO >= soTreEm);
+
+		return duChoNguoiLon && duChoTreEm;
 	}
-	
-	
+
 	// Hàm kiểm tra phòng đã có trong danh sách chọn chưa
 	private boolean kiemTraPhongDaChon(String tenPhong) {
-	    DefaultTableModel model = (DefaultTableModel) tblPhongChon.getModel();
-	    for (int i = 0; i < model.getRowCount(); i++) {
-	        if (model.getValueAt(i, 0).toString().equals(tenPhong)) {
-	            return true;
-	        }
-	    }
-	    return false;
+		DefaultTableModel model = (DefaultTableModel) tblPhongChon.getModel();
+		for (int i = 0; i < model.getRowCount(); i++) {
+			if (model.getValueAt(i, 0).toString().equals(tenPhong)) {
+				return true;
+			}
+		}
+		return false;
 	}
-	
+
 	private boolean kiemTraDuLieuNhap() {
-		if(!kiemTraThongTinDatPhong()) {
+		if (!kiemTraThongTinDatPhong()) {
 			return false;
 		}
 		if (tblPhongTrong.getSelectedRow() == -1) {
@@ -995,11 +922,11 @@ public class DatPhong extends JFrame {
 	}
 
 	// Method to handle customer search
-	private void searchCustomer(String searchText) {
+	private KhachHang searchCustomer(String searchText) {
 		if (searchText.equals("") || searchText.isEmpty()) {
 			JOptionPane.showMessageDialog(null, "Hãy nhập thông tin khách hàng!", "Thông báo",
 					JOptionPane.WARNING_MESSAGE);
-			return;
+			return null;
 		}
 
 		try {
@@ -1018,6 +945,7 @@ public class DatPhong extends JFrame {
 			if (khachHang != null) {
 				// Update your UI with the found customer
 				displayCustomerInfo(khachHang);
+				return khachHang;
 			} else {
 				JOptionPane.showMessageDialog(null, "Không tìm thấy khách hàng với thông tin đã nhập", "Thông báo",
 						JOptionPane.WARNING_MESSAGE);
@@ -1027,6 +955,7 @@ public class DatPhong extends JFrame {
 			JOptionPane.showMessageDialog(null, "Lỗi khi tìm kiếm khách hàng: " + ex.getMessage(), "Lỗi",
 					JOptionPane.ERROR_MESSAGE);
 		}
+		return null;
 	}
 
 	// Method to display customer information
@@ -1046,18 +975,18 @@ public class DatPhong extends JFrame {
 		String cccdKH = soCMND.getText().trim();
 
 		try {
-			// Validate dữ liệu
-			if (tenKH.isEmpty())
+			// kiểm tra dữ liệu
+			if (tenKH.isEmpty() || tenKH.equalsIgnoreCase("Tên khách"))
 				throw new Exception("Tên khách hàng không được để trống");
-			if (sdtKH.isEmpty())
+			if (sdtKH.isEmpty() || sdtKH.equals("Số điện thoại"))
 				throw new Exception("Số điện thoại không được để trống");
 			if (!sdtKH.matches("^(03|05|07|08|09)\\d{8}$")) {
 				throw new Exception("Số điện thoại phải hợp lệ (VD: 03x, 05x, ...)");
 			}
-			if (diaChiKH.isEmpty()) {
+			if (diaChiKH.isEmpty() || diaChiKH.equalsIgnoreCase("Địa chỉ")) {
 				throw new Exception("Địa chỉ không được để trống");
 			}
-			if (cccdKH.isEmpty())
+			if (cccdKH.isEmpty() || cccdKH.equalsIgnoreCase("Số CMND_Visa"))
 				throw new Exception("CCCD không được để trống");
 			if (!cccdKH.matches("^\\d{9,12}$")) {
 				throw new Exception("CCCD phải có từ 9 đến 12 chữ số");
@@ -1067,6 +996,7 @@ public class DatPhong extends JFrame {
 			boolean result = DAO_KhachHang.insertKhachHang(tenKH, diaChiKH, sdtKH, cccdKH);
 			if (!result) {
 				JOptionPane.showMessageDialog(this, "Thêm khách hàng thất bại!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+				return;
 			}
 		} catch (Exception ex) {
 			JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);

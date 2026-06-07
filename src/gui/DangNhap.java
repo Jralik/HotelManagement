@@ -9,6 +9,7 @@ import overlayUI.KhoiPhucTaiKhoan;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.net.URL;
 import java.sql.SQLException;
 
 public class DangNhap extends JFrame {
@@ -36,14 +37,14 @@ public class DangNhap extends JFrame {
         setResizable(false);
 
         try {
-            ImageIcon icon = new ImageIcon("img/logoungdung.jpg");
+            ImageIcon icon = new ImageIcon(getClass().getResource("/img/logoungdung.jpg"));
             setIconImage(icon.getImage());
         } catch (Exception e) {
             e.printStackTrace();
         }
 
         // ========== Panel bên trái: Hình ảnh khách sạn ==========
-        BackgroundPanel leftPanel = new BackgroundPanel("img/TrangChu1.jpg");
+        BackgroundPanel leftPanel = new BackgroundPanel(getClass().getResource("/img/TrangChu1.jpg"));
         leftPanel.setPreferredSize(new Dimension(600, 700));
         add(leftPanel, BorderLayout.WEST);
 
@@ -55,7 +56,7 @@ public class DangNhap extends JFrame {
         rightPanel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 20));
 
         // Logo khách sạn
-        JLabel logo = new JLabel(new ImageIcon("img/logoKhachSan.png"));
+        JLabel logo = new JLabel(new ImageIcon(getClass().getResource("/img/logoKhachSan.png")));
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
         rightPanel.add(logo);
 
@@ -100,8 +101,8 @@ public class DangNhap extends JFrame {
         setupPasswordField(""); // Thiết lập placeholder cho password
 
         // Icon hiển thị/ẩn mật khẩu
-        ImageIcon eyeOnIcon = new ImageIcon(new ImageIcon("img/Eye_on.png").getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
-        ImageIcon eyeOffIcon = new ImageIcon(new ImageIcon("img/Eye_off.png").getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+        ImageIcon eyeOnIcon = new ImageIcon(new ImageIcon(getClass().getResource("/img/Eye_on.png")).getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+        ImageIcon eyeOffIcon = new ImageIcon(new ImageIcon(getClass().getResource("/img/Eye_off.png")).getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
         JLabel eyeIcon = new JLabel(eyeOffIcon);
         eyeIcon.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); // Hiệu ứng con trỏ
 
@@ -313,16 +314,18 @@ public class DangNhap extends JFrame {
     private class BackgroundPanel extends JPanel {
         private final Image backgroundImage;
 
-        public BackgroundPanel(String imagePath) {
-            this.backgroundImage = new ImageIcon(imagePath).getImage();
+        public BackgroundPanel(URL url) {
+            this.backgroundImage = new ImageIcon(url).getImage();
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            // Vẽ hình nền co giãn theo kích thước panel
-            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            if (backgroundImage != null) {
+                g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            }
         }
+
     }
     
     public static void main(String[] args) {

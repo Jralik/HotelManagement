@@ -114,7 +114,7 @@ public class TrangChu2 extends JPanel {
     
     private ImageIcon makeTransparentIcon(String imagePath, int width, int height) {
         try {
-            BufferedImage originalImage = ImageIO.read(new File(imagePath));
+        	BufferedImage originalImage = ImageIO.read(getClass().getResource(imagePath));
             BufferedImage transparentImage = new BufferedImage(
                 originalImage.getWidth(), 
                 originalImage.getHeight(), 
@@ -150,7 +150,7 @@ public class TrangChu2 extends JPanel {
         int arrowHeight = 40;
 
         // Mũi tên trái (tự động trong suốt nếu file PNG có alpha channel)
-        ImageIcon leftIcon = makeTransparentIcon("img/chuyentrang.png", arrowWidth, arrowHeight);
+        ImageIcon leftIcon = makeTransparentIcon("/img/chuyentrang.png", arrowWidth, arrowHeight);
         leftArrow = new JLabel(leftIcon);
         leftArrow.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         leftArrow.addMouseListener(new MouseAdapter() {
@@ -161,7 +161,7 @@ public class TrangChu2 extends JPanel {
         });
 
         // Mũi tên phải
-        ImageIcon rightIcon = makeTransparentIcon("img/chuyentrang1.png", arrowWidth, arrowHeight);
+        ImageIcon rightIcon = makeTransparentIcon("/img/chuyentrang1.png", arrowWidth, arrowHeight);
         rightArrow = new JLabel(rightIcon);
         rightArrow.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         rightArrow.addMouseListener(new MouseAdapter() {
@@ -246,67 +246,67 @@ public class TrangChu2 extends JPanel {
     private void initializeImagesAndDescriptions() {
         images = new ArrayList<>();
         roomDescriptions = new ArrayList<>();
-        
+
         try {
-            // Thêm ảnh và mô tả tương ứng
-            images.add(new ImageIcon("img/TrangChu1.jpg").getImage());
+            // Load ảnh qua getResource để chạy đúng trong file .jar
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu1.jpg")).getImage());
             roomDescriptions.add("HỆ THỐNG PHÒNG KHÁCH SẠN MILONG\n\n"
                     + "• 30 Phòng Tiêu Chuẩn\n"
                     + "• 18 Phòng Cao Cấp\n"
                     + "• 9 Phòng Hạng Sang\n"
                     + "• 3 Phòng Thượng Hạng\n\n"
                     + "Tất cả phòng đều được phục vụ 24/7 bởi đội ngũ nhân viên chuyên nghiệp.");
-            
-            images.add(new ImageIcon("img/TrangChu2.png").getImage());
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu2.png")).getImage());
             roomDescriptions.add("DỊCH VỤ THỂ THAO & GIẢI TRÍ\n\n"
                     + "• Hồ bơi ngoài trời\n"
                     + "• Phòng gym hiện đại\n"
                     + "• Sân tennis\n"
-                    + "• Tour du lịch địa phương");          
-            
-            images.add(new ImageIcon("img/TrangChu3.jpg").getImage());
+                    + "• Tour du lịch địa phương");
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu3.jpg")).getImage());
             roomDescriptions.add("DỊCH VỤ KHÁCH SẠN MILONG\n\n"
                     + "• Nhà hàng phục vụ bữa sáng, trưa, chiều, tối\n"
                     + "• Spa & massage xông hơi thư giãn\n"
                     + "• Dịch vụ giặt ủi, chăm sóc thú cưng\n"
                     + "• Tổ chức tiệc, hội nghị chuyên nghiệp");
-            
-            images.add(new ImageIcon("img/TrangChu4.jpg").getImage());
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu4.jpg")).getImage());
             roomDescriptions.add("KHÔNG GIAN TIỆC & SỰ KIỆN\n\n"
-                    + "Khách sạn MiLoNg cung cấp không gian tổ chức tiệc cưới, hội nghị với sức chứa lên đến 300 khách. Trang thiết bị hiện đại, dịch vụ chuyên nghiệp.");          
-            
-            images.add(new ImageIcon("img/TrangChu5.jpg").getImage());
+                    + "Khách sạn MiLoNg cung cấp không gian tổ chức tiệc cưới, hội nghị với sức chứa lên đến 300 khách. Trang thiết bị hiện đại, dịch vụ chuyên nghiệp.");
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu5.jpg")).getImage());
             roomDescriptions.add("KHÁCH SẠN MILONG - ĐẲNG CẤP QUỐC TẾ\n\n"
-                    + "Phòng Thượng Hạng (100+ m²): Thiết kế xa hoa với phòng khách, bàn ăn, khu làm việc riêng. Tiện ích hiện đại gồm TV thông minh, hệ thống âm thanh vòm, bếp nhỏ và dịch vụ quản gia 24/7.");   
-            
-            images.add(new ImageIcon("img/TrangChu9.jpeg").getImage());
+                    + "Phòng Thượng Hạng (100+ m²): Thiết kế xa hoa với phòng khách, bàn ăn, khu làm việc riêng. Tiện ích hiện đại gồm TV thông minh, hệ thống âm thanh vòm, bếp nhỏ và dịch vụ quản gia 24/7.");
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu9.jpeg")).getImage());
             roomDescriptions.add("KHÁCH SẠN MILONG - SỰ LỰA CHỌN HOÀN HẢO\n\n"
-                    + "Phòng Hạng Sang (35-50 m²): Thiết kế cao cấp với giường king-size, khu vực tiếp khách riêng, hệ thống âm thanh hiện đại. Phòng tắm sang trọng có bồn tắm, áo choàng và dép khách sạn.");               
-            
-            images.add(new ImageIcon("img/TrangChu6.jpg").getImage());
+                    + "Phòng Hạng Sang (35-50 m²): Thiết kế cao cấp với giường king-size, khu vực tiếp khách riêng, hệ thống âm thanh hiện đại. Phòng tắm sang trọng có bồn tắm, áo choàng và dép khách sạn.");
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu6.jpg")).getImage());
             roomDescriptions.add("KHÁCH SẠN MILONG - TRẢI NGHIỆM ĐẲNG CẤP\n\n"
-                    + "Phòng Cao Cấp (25-35 m²): Tiện nghi nâng cấp với giường chất lượng cao, TV lớn, mini-bar, ấm đun nước. Phòng tắm trang bị vòi sen hoặc bồn tắm cao cấp. Tầm nhìn đẹp ra thành phố.");       
-            
-            // Thêm các ảnh và mô tả khác nếu cần
-            images.add(new ImageIcon("img/TrangChu7.jpg").getImage());
+                    + "Phòng Cao Cấp (25-35 m²): Tiện nghi nâng cấp với giường chất lượng cao, TV lớn, mini-bar, ấm đun nước. Phòng tắm trang bị vòi sen hoặc bồn tắm cao cấp. Tầm nhìn đẹp ra thành phố.");
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu7.jpg")).getImage());
             roomDescriptions.add("KHÁCH SẠN MILONG - 60 PHÒNG NGHỈ SANG TRỌNG\n\n"
                     + "Phòng Tiêu Chuẩn (15-25 m²): Thiết kế đơn giản với tiện nghi cơ bản gồm giường đơn/đôi, TV, tủ quần áo, bàn làm việc và phòng tắm riêng. Phù hợp cho kỳ nghỉ ngắn ngày tiết kiệm.");
-            
-            images.add(new ImageIcon("img/TrangChu8.jpeg").getImage());
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu8.jpeg")).getImage());
             roomDescriptions.add("ĐỘI NGŨ NHÂN VIÊN CHUYÊN NGHIỆP\n\n"
-                    + "Khách sạn được vận hành bởi đội ngũ quản lý tổng, quản lý nhân sự, quản lý buồng phòng, lễ tân, nhân viên phục vụ và bảo vệ được đào tạo bài bản.");  
-            
-            images.add(new ImageIcon("img/TrangChu10.jpeg").getImage());
+                    + "Khách sạn được vận hành bởi đội ngũ quản lý tổng, quản lý nhân sự, quản lý buồng phòng, lễ tân, nhân viên phục vụ và bảo vệ được đào tạo bài bản.");
+
+            images.add(new ImageIcon(getClass().getResource("/img/TrangChu10.jpeg")).getImage());
             roomDescriptions.add("TIỆN ÍCH ĐẶC BIỆT\n\n"
-                + "• Đón tiếp tại sân bay\n"
-                + "• Dịch vụ xe limousine\n"
-                + "• Hướng dẫn viên du lịch\n"
-                + "• Phòng họp công nghệ cao");
+                    + "• Đón tiếp tại sân bay\n"
+                    + "• Dịch vụ xe limousine\n"
+                    + "• Hướng dẫn viên du lịch\n"
+                    + "• Phòng họp công nghệ cao");
 
         } catch (Exception e) {
             System.err.println("Lỗi khi tải ảnh: " + e.getMessage());
         }
     }
+
 
     private void styleButton(JButton button) {
         button.setFont(new Font("Segoe UI", Font.BOLD, 18));

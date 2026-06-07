@@ -13,8 +13,7 @@ public class TestUI {
             frame.setSize(960, 600); // Kích thước phù hợp với setBounds bạn đã dùng
             frame.setLocationRelativeTo(null); // Hiển thị ở giữa màn hình
 
-            TimKiem dangKyDichVu = new TimKiem(); // Khởi tạo giao diện của bạn
-            frame.setContentPane(dangKyDichVu); // Gán vào frame
+//            TrangChu dangKyDichVu = new TrangChu(null); // Khởi tạo giao diện của bạn // Gán vào frame
 
             frame.setVisible(true); // Hiển thị cửa sổ
         });

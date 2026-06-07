@@ -307,5 +307,28 @@ public class DAO_CaLam {
         }
         return danhSachCaLam;
     }
+    public CaLam getCaLamDangHoatDongCuaNhanVien(String maNhanVien) throws SQLException {
+        String sql = "SELECT * FROM CaLam WHERE trangThai = ? AND maNhanVien = ? ";
+        try (Connection con = ConnectDB.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, CaLam.DANG_HOAT_DONG);
+            ps.setString(2, maNhanVien);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new CaLam(
+                        rs.getString("maCaLam"),
+                        new NhanVien(rs.getString("maNhanVien")),
+                        rs.getString("trangThai"),
+                        rs.getDouble("tienQuy"),
+                        rs.getTimestamp("thoiGianMo").toLocalDateTime(),
+                        rs.getTimestamp("thoiGianKet") != null ? 
+                            rs.getTimestamp("thoiGianKet").toLocalDateTime() : null
+                    );
+                }
+            }
+            return null;
+        }
+    }
+
     
 }

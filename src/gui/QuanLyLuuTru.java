@@ -4,11 +4,15 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import com.toedter.calendar.JDateChooser;
 
+import dao.DAO_ChiTietComBo;
+import dao.DAO_ChiTietDichVu;
 import dao.DAO_ChiTietPhieuDatPhong;
 import dao.DAO_HoaDon;
 import dao.DAO_NhanVien;
 import dao.DAO_PhieuDatPhong;
 import dao.DAO_PhuThu;
+import entity.ChiTietComBo;
+import entity.ChiTietDichVu;
 import entity.ChiTietPhieuDatPhong;
 import entity.HoaDon;
 import entity.NhanVien;
@@ -239,6 +243,21 @@ public class QuanLyLuuTru extends JPanel {
 			}
 		});
 
+		// Sự kiện double click vào table
+		table.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				// Chỉ xử lý khi là double click (click count = 2)
+				if (e.getClickCount() == 2) {
+					int row = table.rowAtPoint(e.getPoint());
+					if (row >= 0) {
+						String maPhieuDatPhong = table.getValueAt(row, 1).toString(); // Lấy mã phiếu từ cột thứ 2
+						showRoomDetails(maPhieuDatPhong);
+					}
+				}
+			}
+		});
+
 		btnLoc.addActionListener(e -> handleFilter());
 		btnRefresh.addActionListener(e -> refreshData());
 		btnSearch.addActionListener(e -> handleSearch());
@@ -260,8 +279,7 @@ public class QuanLyLuuTru extends JPanel {
 			}
 			if (pdp != null) {
 				new DoiPhong(pdp, thongTinPhong[5].toString(), thongTinPhong[6].toString());
-			}
-			else {
+			} else {
 				JOptionPane.showMessageDialog(null, "Lỗi khi lấy thông tin phiếu");
 			}
 		});
@@ -828,5 +846,177 @@ public class QuanLyLuuTru extends JPanel {
 		cbKieuLoc.setSelectedIndex(0);
 		// Tải lại dữ liệu vào bảng
 		loadDataToTable();
+	}
+
+	// Hàm hiển thị thông tin chi tiết phòng
+	private void showRoomDetails(String maPhieuDatPhong) {
+		try {
+			// Lấy thông tin phiếu đặt phòng
+			DAO_PhieuDatPhong phieuDatPhongDAO = new DAO_PhieuDatPhong();
+			PhieuDatPhong phieu = phieuDatPhongDAO.timPhieuDatPhongTheoMa(maPhieuDatPhong);
+
+			// Lấy chi tiết phiếu đặt phòng
+			DAO_ChiTietPhieuDatPhong chiTietDAO = new DAO_ChiTietPhieuDatPhong();
+			List<ChiTietPhieuDatPhong> dsChiTiet = chiTietDAO.getChiTietTheoPhieuDatPhong(maPhieuDatPhong);
+
+			HoaDon hd = new DAO_HoaDon().getHoaDonTheoMaPhieuDatPhong(maPhieuDatPhong);
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+			if (dsChiTiet.isEmpty()) {
+				JOptionPane.showMessageDialog(this, "Không tìm thấy thông tin phòng", "Thông báo",
+						JOptionPane.INFORMATION_MESSAGE);
+				return;
+			}
+
+			// Tạo dialog hiển thị thông tin
+			JDialog dialog = new JDialog();
+			dialog.setTitle("Chi tiết thông tin phòng - Phiếu " + maPhieuDatPhong);
+			dialog.setSize(800, 600);
+			dialog.setLocationRelativeTo(this);
+			dialog.setLayout(new BorderLayout());
+
+			// Panel chứa thông tin chung
+			JPanel infoPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+			infoPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+			// Thêm thông tin khách hàng
+			infoPanel.add(new JLabel("Tên khách hàng:"));
+			infoPanel.add(new JLabel(phieu.getKhachHang().getTenKhachHang()));
+
+			infoPanel.add(new JLabel("Ngày đặt phòng:"));
+			infoPanel.add(new JLabel(phieu.getNgayDat().format(formatter)));
+
+			infoPanel.add(new JLabel("Trạng thái:"));
+			infoPanel.add(new JLabel(phieu.getTrangThaiAsString()));
+
+			dialog.add(infoPanel, BorderLayout.NORTH);
+
+			// TabbedPane cho các phòng
+			JTabbedPane tabbedPane = new JTabbedPane();
+
+			for (ChiTietPhieuDatPhong chiTiet : dsChiTiet) {
+				JPanel roomPanel = new JPanel(new BorderLayout());
+				roomPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+				// Thông tin cơ bản của phòng
+				JPanel basicInfoPanel = new JPanel(new GridLayout(0, 2, 5, 5));
+				basicInfoPanel.add(new JLabel("Tên phòng:"));
+				basicInfoPanel.add(new JLabel(chiTiet.getPhong().getTenPhong()));
+
+				basicInfoPanel.add(new JLabel("Loại phòng:"));
+				basicInfoPanel.add(new JLabel(chiTiet.getPhong().getLoaiPhong().getTenLoaiPhong()));
+
+				basicInfoPanel.add(new JLabel("Giá phòng:"));
+				basicInfoPanel.add(
+						new JLabel(String.format("%,.0f VND/đêm", chiTiet.getPhong().getLoaiPhong().getGiaPhong())));
+
+				basicInfoPanel.add(new JLabel("Ngày đến:"));
+				basicInfoPanel
+						.add(new JLabel(chiTiet.getNgayDen().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))));
+
+				basicInfoPanel.add(new JLabel("Ngày đi:"));
+				basicInfoPanel
+						.add(new JLabel(chiTiet.getNgayDi().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))));
+
+				basicInfoPanel.add(new JLabel("Tiền phòng: "));
+				basicInfoPanel.add(new JLabel(String.format("%,.0f VND",
+						chiTiet.getPhong().getLoaiPhong().getGiaPhong() * chiTiet.tinhDemO())));
+
+				basicInfoPanel.add(new JLabel("Mô tả: "));
+				basicInfoPanel.add(new JLabel(String.format("%s", chiTiet.getMoTa())));
+
+				basicInfoPanel.add(new JLabel("Trạng thái thanh toán: "));
+				String tranhThaiThanhToan = "Chưa thanh toán";
+				if(hd == null) {
+					tranhThaiThanhToan = "Chưa thanh toán";
+				}else if( hd.getTrangThai().equals("1")) {
+					tranhThaiThanhToan = "Đã thanh toán";
+				}
+				basicInfoPanel.add(new JLabel(
+						String.format("%s", tranhThaiThanhToan)));
+
+				roomPanel.add(basicInfoPanel, BorderLayout.NORTH);
+
+				// Thông tin dịch vụ
+				DAO_ChiTietDichVu dichVuDAO = new DAO_ChiTietDichVu();
+				List<ChiTietDichVu> dsDichVu = dichVuDAO.getChiTietDichVuTheoMaPhong(chiTiet.getPhong().getMaPhong(),
+						maPhieuDatPhong);
+				List<ChiTietComBo> dsComboDichVu = new DAO_ChiTietComBo().getChiTietComboTheoMaPhieu(maPhieuDatPhong);
+
+				if (!dsDichVu.isEmpty() || !dsComboDichVu.isEmpty()) {
+					String[] dichVuColumns = { "Tên dịch vụ", "Số lượng", "Giá", "Ngày hết hạn" };
+					DefaultTableModel dichVuModel = new DefaultTableModel(dichVuColumns, 0);
+
+					double tongTienDichVu = 0;
+					
+					
+					if (!dsDichVu.isEmpty()) {
+						for (ChiTietDichVu dv : dsDichVu) {
+							double gia = dv.getDichVu().getGiaDichVu();
+							int soLuong = dv.getSoLuong();
+							tongTienDichVu += gia * soLuong;
+
+							dichVuModel.addRow(new Object[] { dv.getDichVu().getTenDichVu(), soLuong,
+									String.format("%,.0f VND", gia),
+									dv.getNgayDat().format(formatter) });
+						}
+					}
+
+					if (!dsComboDichVu.isEmpty()) {
+						for (ChiTietComBo ctcb : dsComboDichVu) {
+							double gia = ctcb.getComBoDichVu().getGiaTien();
+							int soLuong = ctcb.getSoLuong();
+							tongTienDichVu += gia * soLuong;
+							String ngayDat = "";
+							if(ctcb.getNgayDat() != null) {
+								ngayDat = ctcb.getNgayDat().format(formatter);
+							}else {
+								 ngayDat = "không xác định";
+							}
+
+							dichVuModel.addRow(new Object[] { ctcb.getComBoDichVu().getTenComBo(), soLuong,
+									String.format("%,.0f VND", gia),
+									ngayDat });
+						}
+					}
+
+					JTable dichVuTable = new JTable(dichVuModel);
+					JScrollPane scrollPane = new JScrollPane(dichVuTable);
+					scrollPane.setBorder(BorderFactory.createTitledBorder("Danh sách dịch vụ"));
+
+					// Panel chứa bảng + tổng tiền
+					JPanel dichVuPanel = new JPanel(new BorderLayout());
+					dichVuPanel.add(scrollPane, BorderLayout.CENTER);
+
+					JLabel lblTongTienDichVu = new JLabel(
+							"Tổng tiền dịch vụ: " + String.format("%,.0f VND", tongTienDichVu));
+					lblTongTienDichVu.setHorizontalAlignment(SwingConstants.RIGHT);
+					lblTongTienDichVu.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+					dichVuPanel.add(lblTongTienDichVu, BorderLayout.SOUTH);
+
+					roomPanel.add(dichVuPanel, BorderLayout.CENTER);
+				} else {
+					roomPanel.add(new JLabel("Không có dịch vụ nào được đặt cho phòng này", JLabel.CENTER),
+							BorderLayout.CENTER);
+				}
+
+				tabbedPane.addTab(chiTiet.getPhong().getTenPhong(), roomPanel);
+			}
+
+			dialog.add(tabbedPane, BorderLayout.CENTER);
+
+			// Nút đóng
+			JButton closeButton = new JButton("Đóng");
+			closeButton.addActionListener(e -> dialog.dispose());
+			JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+			buttonPanel.add(closeButton);
+			dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+			dialog.setVisible(true);
+
+		} catch (SQLException ex) {
+			ex.printStackTrace();
+			JOptionPane.showMessageDialog(this, "Lỗi khi lấy thông tin phòng: " + ex.getMessage(), "Lỗi",
+					JOptionPane.ERROR_MESSAGE);
+		}
 	}
 }
